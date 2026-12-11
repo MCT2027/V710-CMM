@@ -416,19 +416,23 @@ body .sm .ml{display:flex!important;align-items:center;gap:4px;flex-wrap:nowrap!
 .qmn{color:var(--ng)}.qmw{color:var(--wn)}
 .qx>summary{cursor:pointer;padding:6px 0;color:var(--ac);font-size:13px}
 .qsc{overflow-x:auto;margin:4px 0}
-.qtb{border-collapse:collapse;width:100%;table-layout:auto;font-size:12.5px}
+.qtb{border-collapse:collapse;width:100%;table-layout:auto;font-size:12px}
 .qtb th{text-align:left;font-weight:600;color:var(--mu);font-size:11.5px;padding:3px 6px;border-bottom:1px solid var(--bd);white-space:nowrap}
-.qtb td,.qtb th{text-align:left!important;white-space:normal!important}
-.qtb td{padding:4px 6px;border-top:1px solid var(--bd);vertical-align:top;line-height:1.35}
-.qtb .qgh td{background:var(--bg);border-top:2px solid var(--bd);padding:5px 6px;font-size:12.5px}
+.qtb td,.qtb th{text-align:left!important;white-space:nowrap!important}
+.qtb td{padding:2px 6px;border-top:1px solid var(--bd);vertical-align:top;line-height:1.35}
+.qtb .qgh td{background:var(--bg);border-top:2px solid var(--bd);padding:3px 6px;font-size:12.5px}
 .qtb .qgh td span{font-weight:700}
 .qtb .qgh td b{float:right;font-weight:600;color:var(--mu);font-size:12px}
+.qtb tr.rn td{background:rgba(217,69,61,.08)}
+.qtb td.ok{color:var(--ok)}
 .qtb td.ng{color:var(--ng)}.qtb td.qw{color:var(--wn)}
 .qg .qj{margin:4px 0 2px}
 .qf{font-size:11.5px;color:var(--mu);margin-top:8px}
 @media(min-width:700px){.qov{align-items:center}.qsh{border-radius:14px;max-height:84vh}}
-@media(max-width:600px){.qfab{bottom:14px;right:10px;padding:8px 12px}.qfl{display:none}}
+@media(max-width:600px){.qt>.qv{display:none}.qt>b{flex:1}.qfab{bottom:14px;right:10px;padding:8px 12px}.qfl{display:none}}
 html,body{overflow-x:hidden;max-width:100%}
+@media(max-width:600px){.qtb{font-size:11px}.qtb td,.qtb th{padding:2px 4px!important}.qtb .qn,.qtb .qp{display:none}.qtb td:nth-child(2){white-space:normal!important}.qtb th:nth-child(5){white-space:normal!important}}
+.qpp{display:flex;gap:4px}.qpp button.on{background:var(--ac);color:#fff;border-color:var(--ac)}.qt .qpp button{min-height:32px;padding:2px 12px}
 </style>
 </head>
 <body class="fsc">
@@ -646,8 +650,6 @@ const wn=r.wI.map(i=>{const d=D[i],v=r.s[6][i],one=d.lo===0&&d.nom===0,mu=d.hi-v
 const grp={};ng.forEach(x=>{const b=(x.d.kt||x.d.n).replace(/\.\d+$/,'');(grp[b]=grp[b]||[]).push(x)});
 const nt=[];
 Object.entries(grp).forEach(([b,a])=>{if(a.length>=3){const u=a.filter(x=>x.up).length;if(u===0||u===a.length)nt.push(`Cụm <b>${b}</b>: ${a.length} điểm cùng lệch về ${u?'cận trên':'cận dưới'} (vượt ${fx(Math.min(...a.map(x=>x.over)))}–${fx(Math.max(...a.map(x=>x.over)))}) → nghi lệch gá/tâm hoặc offset chương trình của cụm này. Kiểm tra gá và chuẩn trước.`)}});
-const rep=ng.filter(x=>x.cnt>=Math.max(3,x.tot*.5));
-if(rep.length)nt.push(`NG lặp lại ở ${rep.map(x=>(x.d.kt||x.d.n)+' ('+x.cnt+'/'+x.tot+')').slice(0,4).join(', ')} → lỗi có tính hệ thống của máy, không phải ngẫu nhiên.`);
 if(ng.length===1&&!nt.length)nt.push(`Chỉ 1 điểm NG → kiểm tra riêng điểm đó (bề mặt, dao, vị trí đo trên bản vẽ) rồi đo lại.`);
 if(ng.length>1&&!nt.length)nt.push(`${ng.length} điểm NG rời rạc, hướng không đồng nhất → đo lại để loại trừ sai số đo, rồi kiểm tra từng điểm theo bản vẽ.`);
 return {...r,ng,wn,nt}});
@@ -658,14 +660,25 @@ const rowWN=x=>`<tr><td>${nmk(x.d)}</td><td>đo <b>${fx(x.v)}</b><br><span class
 const tbl=(items,fn,h,sm)=>{const g=new Map();items.forEach(x=>{const k=x.d.kt?x.d.kt.replace(/\.\d+$/,''):'Khác (chưa gán KT)';if(!g.has(k))g.set(k,[]);g.get(k).push(x)});
 const ks=[...g.keys()].sort((x,y)=>(x[0]=='K'&&x[1]=='h')-(y[0]=='K'&&y[1]=='h')||x.localeCompare(y,'vi',{numeric:true}));
 return `<table class="qtb"><thead><tr><th>Điểm đo (KT / bản vẽ)</th><th>Đo · danh nghĩa [dung sai]</th><th>${h}</th></tr></thead>${ks.map(k=>{const a=g.get(k);return `<tbody><tr class="qgh"><td colspan="3"><span>Nhóm ${k}</span><b>${a.length} điểm${sm?'':' NG'}</b></td></tr>${a.map(fn).join('')}</tbody>`}).join('')}</table>`};
+const HDR='<thead><tr><th>Điểm đo</th><th>Kích thước bản vẽ</th><th>Đo được</th><th>Out cận</th><th>Lệch center</th></tr></thead>';
+const prow=(d,v,ng,wn)=>{const one=d.lo===0&&d.nom===0,ctr=one?d.nom:(d.lo+d.hi)/2,dv=v-ctr,half=((d.hi-d.lo)/2)||1e-9,pc=Math.abs(dv)/half*100,rg=d.lo===d.hi?'':(Math.abs((d.hi-d.nom)+(d.lo-d.nom))<1e-6?' ±'+(+((d.hi-d.lo)/2).toFixed(4)):' ['+d.lo+' … '+d.hi+']');
+const out=v>d.hi+1e-9?v-d.hi:v<d.lo-1e-9?v-d.lo:0;
+const oc=out?`<td class="ng"><b>${sg(out)}</b> ${out>0?'▲':'▼'}</td>`:`<td class="${wn?'qw':'ok'}">${wn?'sát cận':'OK'} <span class="qv qp">(còn ${fx(Math.min(d.hi-v,one?1e9:v-d.lo))})</span></td>`;
+return `<tr class="${ng?'rn':''}"><td><b>${d.kt||d.n}</b>${d.kt?' <span class="qv qn">'+d.n+'</span>':''}</td><td><b>${d.nom}</b><span class="qv">${rg}</span></td><td><b>${fx(v)}</b></td>${oc}<td>${sg(dv)} <span class="qv qp">(${pc.toFixed(0)}%)</span></td></tr>`};
+const baseOf=d=>d.kt?d.kt.replace(/\.\d+$/,''):'· '+d.n;
+const byBase={};D.forEach((d,i)=>{if(ex.has(i))return;(byBase[baseOf(d)]=byBase[baseOf(d)]||[]).push(i)});
+const natc=(a,b)=>a.localeCompare(b,'vi',{numeric:true});
+const fullTbl=r=>{const bases=[...new Set(r.ng.map(x=>baseOf(x.d)))].sort(natc),cnt={};r.ng.forEach(x=>cnt[x.i]=x);
+return `<table class="qtb">${HDR}${bases.map(b=>{const ids=byBase[b].filter(i=>r.s[6][i]!=null).sort((x,y)=>natc(D[x].kt||D[x].n,D[y].kt||D[y].n));
+return `<tbody><tr class="qgh"><td colspan="5"><span>Nhóm ${b.replace(/^· /,'')}</span><b>${ids.length} điểm · ${ids.filter(i=>cnt[i]).length} NG</b></td></tr>${ids.map(i=>prow(D[i],r.s[6][i],!!cnt[i],r.wI.includes(i))).join('')}</tbody>`}).join('')}</table>`};
 const body=`<div class="qk"><div class="${nNow?'bad':'good'}"><b>${nNow}/${M.length}</b><span>máy đang NG</span></div><div class="${nKT.size?'bad':'good'}"><b>${nKT.size}</b><span>điểm đo NG</span></div><div class="${nW.size?'warn':'good'}"><b>${nW.size}</b><span>điểm sát cận</span></div></div>
-${mach.map(r=>`<section class="qg ${r.ng.length?'a':r.wn.length?'c':'m'}"><h4><span>${chip(r.m,r.ng.length?'n':r.wn.length?'w':'')} Máy ${r.m} <span class="qv">· ${dm(r.s[0])} ${cs(r.s[1])} · ${r.ng.length?'<b class="ng">NG</b>':'<b class="ok">OK</b>'} · ${per[r.m].filter(x=>!x[3]).length}/${per[r.m].length} mẫu NG</span></span><b>${r.ng.length?r.ng.length+' điểm NG':r.wn.length?'sát cận':'OK'}</b></h4>
-${r.ng.length?`<div class="qs">Cần kiểm tra theo bản vẽ — vượt/thấp hơn cận bao nhiêu (mẫu mới nhất):</div><div class="qsc">${tbl(r.ng,rowNG,'Vượt cận')}</div><div class="qj">👉 ${r.nt.join('<br>👉 ')}</div>`:'<div class="qs">Mẫu mới nhất không có điểm NG.</div>'}
-${r.wn.length?`<details class="qx"><summary>Sát cận (chưa NG) · ${r.wn.length} điểm</summary><div class="qsc">${tbl(r.wn.slice(0,12),rowWN,'Còn cách cận',1)}</div>${r.wn.length>12?`<div class="qs">… và ${r.wn.length-12} điểm khác</div>`:''}</details>`:''}</section>`).join('')}
-<div class="qf">Số đo lấy ở mẫu mới nhất của từng máy · "vượt cận" = chênh so với cận dung sai đang áp dụng · DS = dung sai (cận trên − cận dưới). Nhận định tự động theo quy tắc từ số liệu, chỉ mang tính gợi ý — cần đối chiếu bản vẽ và xác nhận tại hiện trường.</div>`;
-el.innerHTML=`<button class="qfab ${nNow?'bad':'good'}" id="qfab" title="Nhận định nhanh">🔎<span class="qfl"> Nhận định</span><i>${nNow?nNow+' NG':'OK'}</i></button>${QAOPEN?`<div class="qov" id="qov"><div class="qsh" role="dialog"><div class="qt"><b>🔎 Nhận định nhanh</b><span class="qv">${when} · ${M.length} máy</span><button id="qx" aria-label="Đóng">✕</button></div><div class="qbd">${body}</div></div></div>`:''}`;
+${mach.map(r=>`<section class="qg ${r.ng.length?'a':r.wn.length?'c':'m'}"><h4><span>${chip(r.m,r.ng.length?'n':r.wn.length?'w':'')} Máy ${r.m} <span class="qv">· ${dm(r.s[0])} ${cs(r.s[1])} · ${r.ng.length?'<b class="ng">NG</b>':'<b class="ok">OK</b>'}</span></span><b>${r.ng.length?r.ng.length+' điểm NG':r.wn.length?'sát cận':'OK'}</b></h4>
+${r.ng.length?`<div class="qs">Cần kiểm tra theo bản vẽ — vượt/thấp hơn cận bao nhiêu (mẫu mới nhất):</div><div class="qsc">${fullTbl(r)}</div><div class="qj">👉 ${r.nt.join('<br>👉 ')}</div>`:'<div class="qs">Mẫu mới nhất không có điểm NG.</div>'}
+${(()=>{const sh=new Set(r.ng.map(x=>baseOf(x.d))),w=r.wn.filter(x=>!sh.has(baseOf(x.d)));return w.length?`<details class="qx"><summary>Sát cận ở nhóm khác (chưa NG) · ${w.length} điểm</summary><div class="qsc"><table class="qtb">${HDR}<tbody>${w.slice(0,12).map(x=>prow(x.d,x.v,0,1)).join('')}</tbody></table></div>${w.length>12?`<div class="qs">… và ${w.length-12} điểm khác</div>`:''}</details>`:''})()}</section>`).join('')}
+<div class="qf">Chỉ lấy số đo của lần đo mới nhất ở từng máy · "vượt cận" = chênh so với cận dung sai đang áp dụng · DS = dung sai (cận trên − cận dưới). Nhận định tự động theo quy tắc từ số liệu, chỉ mang tính gợi ý — cần đối chiếu bản vẽ và xác nhận tại hiện trường.</div>`;
+el.innerHTML=`<button class="qfab ${nNow?'bad':'good'}" id="qfab" title="Nhận định nhanh">🔎<span class="qfl"> Nhận định</span><i>${nNow?nNow+' NG':'OK'}</i></button>${QAOPEN?`<div class="qov" id="qov"><div class="qsh" role="dialog"><div class="qt"><b>🔎 Nhận định nhanh</b><span class="qv">Lần đo mới nhất của ${M.length} máy</span><span class="qpp"><button data-qp="rear" class="${st.p=='rear'?'on':''}">Rear</button><button data-qp="front" class="${st.p=='front'?'on':''}">Front</button></span><button id="qx" aria-label="Đóng">✕</button></div><div class="qbd">${body}</div></div></div>`:''}`;
 $('qfab').onclick=()=>{QAOPEN=!QAOPEN;qaRender()};
-if(QAOPEN){const cl=()=>{QAOPEN=false;qaRender()};$('qx').onclick=cl;$('qov').onclick=e=>{if(e.target.id=='qov')cl()}}}
+if(QAOPEN){el.querySelectorAll('[data-qp]').forEach(b=>b.onclick=()=>{if(st.p!=b.dataset.qp){setP(b.dataset.qp)}});const cl=()=>{QAOPEN=false;qaRender()};$('qx').onclick=cl;$('qov').onclick=e=>{if(e.target.id=='qov')cl()}}}
 function render(){
 BC={};S.forEach(x=>{if(x[7])BC[x[7]]=(BC[x[7]]||0)+1});
 bar();const R=sel(),V=st.n&&!st.q&&!dRng()?R.slice(-st.n):R,n=R.length,ok=R.filter(s=>s[3]).length,l=R[n-1];
