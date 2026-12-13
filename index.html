@@ -522,7 +522,7 @@ ktGroups(DATA).forEach((g,gi)=>{let rw='',nb=0,nw=0;
 g.d.forEach(i=>{const d=DATA.dims[i],c=V.map(s=>s[6][i]),b=c.map(v=>!(g.x||d.x)&&v!=null&&(v<d.lo-1e-9||v>d.hi+1e-9)),w=c.map(v=>!(g.x||d.x)&&lv(v,d.lo,d.hi)==1);if(st.o&&!b.some(x=>x))return;nb+=b.filter((x,k)=>x&&V[k][0]===last).length;nw+=w.filter((x,k)=>x&&V[k][0]===last).length;
 const kl=kOnly(d);rw+=`<tr><td class="s1 in">${kl}${kl!==d.n?' <span class="sub">'+d.n+'</span>':''}</td><td class="sp">${d.lo}<br>${d.hi}</td>`+c.map((v,k)=>`<td class="${b[k]?'bad':w[k]?'wn':''}">${v==null?'':v.toFixed(4)}</td>`).join('')+'</tr>'});
 if(!rw)return;const cl=st.cl[gi];
-h+=`<tr class="gh" data-g="${gi}"><td colspan="${V.length+2}"><div>${cl?'▸':'▾'} ${g.t} <span class="sub">(${g.d.length} kích thước${g.x?' · vật liệu, không cảnh báo':''})</span>${nb?` <span class="ng">⚠ ${nb} ô vượt spec · ${dm(last)}</span>`:''}${nw?` <span class="wnc">⚠ ${nw} ô gần cận · ${dm(last)}</span>`:''}</div></td></tr>`+(cl?'':rw)});
+h+=`<tr class="gh" data-g="${gi}"><td colspan="${V.length+2}"><div>${cl?'▸':'▾'} ${g.t} <span class="sub">(${g.d.length} kích thước${g.x?(g.t==='Kích thước 5.4'?' · không phải điểm CNC, không cảnh báo':' · vật liệu, không cảnh báo'):''})</span>${nb?` <span class="ng">⚠ ${nb} ô vượt spec · ${dm(last)}</span>`:''}${nw?` <span class="wnc">⚠ ${nw} ô gần cận · ${dm(last)}</span>`:''}</div></td></tr>`+(cl?'':rw)});
 return h+'</tbody></table>'}
 /* v15: vẽ thêm biểu đồ cho nhóm kích thước chưa có biểu đồ (bỏ kích thước không có spec); sắp xếp theo mức ổn định */
 const COL2=['#0f9d9a','#c2410c','#7c3aed','#be185d','#4d7c0f','#0369a1','#a16207','#9333ea','#475569','#b91c1c'];
@@ -759,9 +759,9 @@ $('gen').addEventListener('click',e=>{if(e.target.id!='ulk')return;e.preventDefa
 const rv=x=>{const v=parseFloat(x);return isFinite(v)?Math.round(v*1e4)/1e4:null};
 const POS=0.25,POSG='Kích thước 0.3';
 function fixPos(P){const g=P.G.find(x=>x.t===POSG);if(!g)return;const ix=new Set(g.d),rs=new Set();g.d.forEach(i=>{const d=P.dims[i];d.nom=0;d.lo=0;d.hi=POS;rs.add(d.r)});P.CD.forEach(c=>{if(rs.has(c.r)){c.nom=0;c.lo=0;c.hi=POS}});P.CH.forEach(c=>{if(c.t===POSG){c.nom=0;c.lo=0;c.hi=POS}});P.S.forEach(s=>{const ng=s[5].filter(i=>!ix.has(i));g.d.forEach(i=>{const v=s[6][i];if(v!=null&&(v<-1e-9||v>POS+1e-9))ng.push(i)});ng.sort((a,b)=>a-b);s[5]=ng;s[3]=ng.length?0:1})}
-const INFOG=['Kích thước Ø5.4'];
-function fixInfo(P){const inf=new Set();P.G.forEach(g=>{if(INFOG.includes(g.t)){g.x=1;g.d.forEach(i=>{P.dims[i].x=1;inf.add(i)})}});if(!inf.size)return;
-P.CH.forEach(c=>{if(INFOG.includes(c.t))c.x=1});
+const INFOG=['Kích thước Ø5.4'],INFOP={rear:['Nhóm 27','Kích thước 5.4'],front:['Nhóm 26','Kích thước 5.4']},RN54={rear:'Nhóm 27',front:'Nhóm 26'};
+function fixInfo(P){const inf=new Set(),IG=INFOG.concat(INFOP[pkOf(P)]||[]),o54=RN54[pkOf(P)];P.G.forEach(g=>{if(g.t===o54)g.t='Kích thước 5.4'});P.CH.forEach(c=>{if(c.t===o54)c.t='Kích thước 5.4'});{const gs=P.G.filter(g=>g.t==='Kích thước 5.4'||g.t==='Kích thước Ø5.4');if(gs.length>1){const m=gs[0];m.t='Kích thước 5.4';gs.slice(1).forEach(g=>{g.d.forEach(i=>{if(!m.d.includes(i))m.d.push(i)});if(g.x)m.x=1;P.G.splice(P.G.indexOf(g),1)})}else if(gs.length)gs[0].t='Kích thước 5.4'}P.G.forEach(g=>{if(IG.includes(g.t)){g.x=1;g.d.forEach(i=>{P.dims[i].x=1;inf.add(i)})}});if(!inf.size)return;
+P.CH.forEach(c=>{if(IG.includes(c.t))c.x=1});
 const mv=a=>{const t=a.filter(x=>x.x);if(t.length&&a.slice(-t.length).some(x=>!x.x)){const r=a.filter(x=>!x.x).concat(t);a.length=0;r.forEach(x=>a.push(x))}};mv(P.G);mv(P.CH);
 P.S.forEach(s=>{s[5]=s[5].filter(i=>!inf.has(i));s[3]=s[5].length?0:1})}
 const NOMFIX={'Kích thước Ø6.44':6.52};
@@ -809,6 +809,7 @@ const used=new Set();g=Object.keys(by).sort(ktCmp).map(b=>{const ix=by[b].sort((
 const d0=P.dims[ix[0]],same=ix.every(i=>{const d=P.dims[i];return d.lo===d0.lo&&d.hi===d0.hi}),x=T[d0.r];let nom=d0.nom;if(x&&x[2]===d0.lo&&x[3]===d0.hi)nom=x[1];
 return {t:b+(same?' · '+n4(nom)+' '+tolTxt(nom,d0.lo,d0.hi):''),d:ix,x:ix.every(i=>P.dims[i].x)?1:0}});
 P.G.forEach(o=>{const ix=o.d.filter(i=>!used.has(i));if(ix.length){ix.forEach(i=>used.add(i));g.push({t:o.t+' (chưa có KT)',d:ix,x:o.x})}});
+{const L=g.find(o=>o.t==='Kích thước 5.4 (chưa có KT)');if(L){const K=g.find(o=>o!==L&&o.x&&/ · 5\.4 /.test(o.t));if(K){K.d=K.d.concat(L.d);g.splice(g.indexOf(L),1);K.t='Kích thước 5.4'}else L.t='Kích thước 5.4'}}
 const rest=P.dims.map((_,i)=>i).filter(i=>!used.has(i));if(rest.length)g.push({t:'Khác (chưa có KT)',d:rest,x:0});
 KTG.set(P.dims,g);return g}
 const chT=c=>ktHead(c.s.map(p=>CD[p]&&CD[p].r),c),xT=c=>ktHead(c.ix.map(i=>DATA.dims[i].r),c,c.g);
