@@ -249,7 +249,7 @@ main{padding:2px 6px 8px}
 button.tc{cursor:pointer}button.tc:hover{filter:brightness(.95)}
 .tbar .sub{margin-left:auto;font-size:11px}
 .card.t2{box-shadow:inset 5px 0 0 #8b5cf6}.card.t3{box-shadow:inset 5px 0 0 var(--ok)}.card.t4{box-shadow:inset 5px 0 0 var(--mu)}
-#cg.xcol3 .card.t3{display:none}#cg.xcol4 .card.t4{display:none}
+#cg.xcol3 .card.t3{display:none}#cg.xcol4 .card.t4:not(.ns){display:none}
 em.cpk{font-style:normal;font-size:10px;font-weight:600;margin:0 auto 0 8px;opacity:.85;white-space:nowrap}
 .card.nw{background:color-mix(in srgb,var(--ac) 7%,var(--card));border:1.5px dashed color-mix(in srgb,var(--ac) 60%,var(--bd))}
 .card.nw.warn{border:2px solid var(--ng)}.card.nw.wn{border:2px solid var(--wn)}
@@ -500,6 +500,7 @@ html,body{overflow-x:hidden;max-width:100%}
 @media(max-width:600px){body:not(.xi) .hd3 .ps .pr:has(.tg) .pn,body:not(.xi) .hd3 .ps .pr:has(.tg) .pbar,body:not(.xi) .hd3 .ps .pr:has(.tg) .ct{display:none!important}body:not(.xi) .hd3 .ps .pr:has(.tg){padding:2px 6px!important}.hd3 .ps .pr .tg{margin:0!important}body:not(.xi) .sm .ml.gn,body:not(.xi) .xnote{display:none!important}.pxi{flex:0 0 auto;font:inherit;font-size:16px;line-height:1;padding:0 8px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--mu);cursor:pointer;align-self:stretch}body.xi .pxi{background:var(--ac);border-color:var(--ac);color:#fff}}
 @media(min-width:601px){.pxi{display:none}}
 #spd label{flex:1;font-size:12px;color:var(--mu);display:flex;flex-direction:column;gap:2px}#spd .qnact button:disabled{opacity:.4}
+.bl{margin-left:4px;font-weight:400;opacity:.45}
 </style>
 </head>
 <body class="fsc">
@@ -626,18 +627,18 @@ const y=rest.splice(k,1)[0];out.push(y);u+=sp(y);if(u>=cols)u=0}
 return out}
 function xorder(V,VL){
 const it=[],mkI=(el,c)=>{const ps=c.ix||c.s,g=(p,s)=>c.ix?s[6][p]:s[4][p],lev=v=>c.ix?xlv(v,c):lvc(v,c);
-let sc=null,out=0;ps.forEach(p=>{const vs=V.map(s=>g(p,s));const k=xcpk(vs,c);if(k!=null&&(sc==null||k<sc))sc=k;if(!c.x)vs.forEach(v=>{if(v!=null&&lev(v)==2)out++})});
+let sc=null,out=0;ps.forEach(p=>{const vs=V.map(s=>g(p,s));const k=c.ns?null:xcpk(vs,c);if(k!=null&&(sc==null||k<sc))sc=k;if(!c.x)vs.forEach(v=>{if(v!=null&&lev(v)==2)out++})});
 const L2=VL.some(s=>ps.some(p=>lev(g(p,s))==2)),L1=!L2&&VL.some(s=>ps.some(p=>lev(g(p,s))==1));
 let t;if(c.x||sc==null)t=4;else if(L2)t=0;else if(L1)t=1;else if(out>0||sc<1.33)t=2;else if(sc<1.67)t=3;else t=4;
 it.push({el,c,t,sc:sc==null?99:sc})};
 DATA.CH.forEach((c,i)=>{const e=$('ch'+i);if(e)mkI(e.closest('.card'),c)});
 XC.forEach((c,i)=>{const e=$('xc'+i);if(e)mkI(e.closest('.card'),c)});
 const LD=VL.length>1?'mẫu mới nhất của '+VL.length+' máy':VL.length?'mẫu mới nhất '+dm(VL[0][0])+' '+cs(VL[0][1]):'',N=[0,0,0,0,0];it.forEach(x=>N[x.t]++);
-const NM=['NG','Cảnh báo','Kém ổn định','Ổn định','Rất ổn định'],vis=x=>x.t<3||XEXP[x.t];
+const NM=['NG','Cảnh báo','Kém ổn định','Ổn định','Rất ổn định'],vis=x=>x.t<3||XEXP[x.t]||x.c.ns;
 $('cg').classList.toggle('xcol3',!XEXP[3]);$('cg').classList.toggle('xcol4',!XEXP[4]);
 $('tbar').innerHTML=[0,1,2].map(t=>`<span class="tc" data-t="${t}"><i></i>${NM[t]} <b>${N[t]}</b></span>`).join('')+[3,4].filter(t=>N[t]).map(t=>`<button class="tc tgl" data-t="${t}" title="${t==3?'Cpk 1.33–1.67':'Cpk ≥ 1.67 hoặc kích thước vật liệu'}"><i></i>${XEXP[t]?'▾':'▸'} ${NM[t]} <b>${N[t]}</b> · ${XEXP[t]?'thu gọn':'mở rộng'}</button>`).join('')+`<span class="sub xnote">Xếp theo mức từ NG đến ổn định · Cpk &lt;1.33 kém · nét đứt + MỚI = biểu đồ vẽ thêm · cảnh báo theo ${LD}</span>`;
 const sorted=[0,1,2,3,4].flatMap(t=>it.filter(x=>x.t==t).sort((a,b)=>a.sc-b.sc)),V2=sorted.filter(vis),Hd=sorted.filter(x=>!vis(x));
-let k=1;xpack(V2).concat(Hd).forEach(x=>{x.el.style.order=k++;x.el.classList.remove('t0','t1','t2','t3','t4');x.el.classList.add('t'+x.t);const h2=x.el.querySelector('h2');let b=h2.querySelector('em.cpk');if(!b){b=document.createElement('em');b.className='cpk';h2.insertBefore(b,h2.querySelector('.vb'))}b.textContent=x.sc>=99?'':'Cpk '+(x.sc>=9?'≥9':x.sc.toFixed(2))})}
+let k=1;xpack(V2).concat(Hd).forEach(x=>{x.el.style.order=k++;x.el.classList.remove('t0','t1','t2','t3','t4');x.el.classList.add('t'+x.t);x.el.classList.toggle('ns',!!x.c.ns);const h2=x.el.querySelector('h2');let b=h2.querySelector('em.cpk');if(!b){b=document.createElement('em');b.className='cpk';h2.insertBefore(b,h2.querySelector('.vb'))}b.textContent=x.sc>=99?'':'Cpk '+(x.sc>=9?'≥9':x.sc.toFixed(2))})}
 function xdraw(V,VL){
 xsync();
 if(XC.length){
@@ -646,13 +647,13 @@ const X=V.map(s=>{const k=sn[s[0]]=sn[s[0]]||0;sn[s[0]]++;const n=cn[s[0]];retur
 XC.forEach((c,i)=>{const cvn=$('xc'+i);if(!cvn)return;
 const stp=Math.max(1,Math.ceil(dd.length/Math.max(3,Math.floor(((cvn.parentNode.clientWidth)||300)/30))));
 const lim=(v,col,nm)=>({label:nm,data:V.map((s,k)=>({x:X[k],y:v})),borderColor:col,borderDash:nm=='Danh nghĩa'?[2,3]:[6,4],pointRadius:0,borderWidth:1.2,_l:1});
-const dv=c.ix.flatMap(p=>V.map(s=>s[6][p])).filter(v=>v!=null),y0=Math.min(c.lo,...dv),y1=Math.max(c.hi,...dv),pd=(y1-y0)*.07||.01,one=c.lo===0&&c.nom===0&&dv.every(v=>v>=-1e-9);
+const dv=c.ix.flatMap(p=>V.map(s=>s[6][p])).filter(v=>v!=null),y0=Math.min(c.ns?c.nom:c.lo,...dv),y1=Math.max(c.ns?c.nom:c.hi,...dv),pd=(y1-y0)*.07||.01,one=c.lo===0&&c.nom===0&&dv.every(v=>v>=-1e-9);
 mk('xc'+i,{type:'line',data:{labels:V.map(s=>dm(s[0])),datasets:c.ix.map((p,k)=>({label:sLbl(D[p]),data:V.map((s,j)=>({x:X[j],y:s[6][p]})),borderColor:COL2[k%10],backgroundColor:COL2[k%10],borderWidth:1.5,tension:0,spanGaps:true,
 pointBackgroundColor:x=>{const l=xlv(x.parsed.y,c);return l==2?css('--ng'):l==1?css('--wn'):COL2[k%10]},pointRadius:x=>{const l=xlv(x.parsed.y,c);return l==2?5:l==1?4:3}})).concat([lim(c.hi,c.x?css('--mu'):css('--ng'),'Cận trên'),lim(c.lo,c.x?css('--mu'):css('--ng'),'Cận dưới'),lim(c.nom,css('--ok'),'Danh nghĩa')])},
 options:{maintainAspectRatio:false,interaction:{mode:'nearest',intersect:false},scales:{y:{min:one?0:y0-pd,max:y1+pd},x:{type:'linear',min:-.5,max:dd.length-.5,afterBuildTicks:a=>{a.ticks=dd.map((_,j)=>({value:j})).filter((_,j)=>j%stp==0)},ticks:{maxRotation:0,autoSkip:false,callback:v=>dd[v]?dm(dd[v]):''}}},plugins:{legend:{labels:{boxWidth:8,padding:6,filter:t=>!/^(Cận|Danh)/.test(t.text)}},tooltip:{callbacks:{title:it=>{const s=V[it[0].dataIndex];const h=tmOf(s);return dm(s[0])+' · '+s[1]+(st.mc?'':' · máy '+s[2])+(h?' · '+h.split(' ')[0]:'')+(s[3]?' (OK)':' (NG)')}}}}}});
 const L2=VL.some(s=>c.ix.some(p=>xlv(s[6][p],c)==2)),L1=!L2&&VL.some(s=>c.ix.some(p=>xlv(s[6][p],c)==1)),el=cvn.closest('.card');
 el.classList.toggle('warn',L2);el.classList.toggle('wn',L1);
-el.querySelector('.xt').textContent=(L2||L1?'⚠ ':'')+xT(c);el.querySelector('.tb').innerHTML=xtab(c,V)})}
+el.querySelector('.xt').innerHTML=(L2||L1?'⚠ ':'')+xT(c);el.querySelector('.tb').innerHTML=xtab(c,V)})}
 xorder(V,VL)}
 $('cg').addEventListener('click',e=>{const h=e.target.closest('.tbar .tgl');if(h){const t=+h.dataset.t;XEXP[t]=!XEXP[t];render()}});
 /* giờ đo: lấy theo giờ lưu file của mẫu nạp từ file TXT (mỗi file 1 mẫu); mẫu nạp từ Excel nhiều cột không có giờ riêng */
@@ -759,12 +760,12 @@ $('al').innerHTML=!n?'':bd.length?`<div class="al">⚠ <b>Máy chưa đo lại O
 try{qaRender()}catch(e){$('qa').innerHTML=''}try{qnChart()}catch(e){}
 const dv=st.v=='data';$('dt').style.display=dv?'':'none';$('dc').style.display=dv?'none':'';$('cg').style.display=dv?'none':'';
 if(dv){$('dt').innerHTML=dtab(V);return}
-DATA.CH.forEach((c,i)=>{const dd=uniq(V.map(s=>s[0])),stp=Math.max(1,Math.ceil(dd.length/Math.max(3,Math.floor((($('ch'+i).parentNode.clientWidth)||300)/30)))),cn={},sn={},X=(V.forEach(s=>cn[s[0]]=(cn[s[0]]||0)+1),V.map(s=>{const k=sn[s[0]]=sn[s[0]]||0;sn[s[0]]++;const n=cn[s[0]];return dd.indexOf(s[0])+(n>1?((k+.5)/n-.5)*.8:0)})),lim=(v,col,nm)=>({label:nm,data:V.map((s,k)=>({x:X[k],y:v})),borderColor:col,borderDash:nm=='Danh nghĩa'?[2,3]:[6,4],pointRadius:0,borderWidth:1.2,_l:1}),dv=c.s.flatMap(p=>V.map(s=>s[4][p])).filter(v=>v!=null),y0=Math.min(c.lo,...dv),y1=Math.max(c.hi,...dv),pd=(y1-y0)*.07||.01;
+DATA.CH.forEach((c,i)=>{const dd=uniq(V.map(s=>s[0])),stp=Math.max(1,Math.ceil(dd.length/Math.max(3,Math.floor((($('ch'+i).parentNode.clientWidth)||300)/30)))),cn={},sn={},X=(V.forEach(s=>cn[s[0]]=(cn[s[0]]||0)+1),V.map(s=>{const k=sn[s[0]]=sn[s[0]]||0;sn[s[0]]++;const n=cn[s[0]];return dd.indexOf(s[0])+(n>1?((k+.5)/n-.5)*.8:0)})),lim=(v,col,nm)=>({label:nm,data:V.map((s,k)=>({x:X[k],y:v})),borderColor:col,borderDash:nm=='Danh nghĩa'?[2,3]:[6,4],pointRadius:0,borderWidth:1.2,_l:1}),dv=c.s.flatMap(p=>V.map(s=>s[4][p])).filter(v=>v!=null),y0=Math.min(c.ns?c.nom:c.lo,...dv),y1=Math.max(c.ns?c.nom:c.hi,...dv),pd=(y1-y0)*.07||.01;
 mk('ch'+i,{type:'line',data:{labels:V.map(s=>dm(s[0])),datasets:c.s.map((p,k)=>({label:sLbl(CD[p]),data:V.map((s,j)=>({x:X[j],y:s[4][p]})),borderColor:COL[k%10],backgroundColor:COL[k%10],borderWidth:1.5,tension:0,pointRadius:3,spanGaps:true,
-pointBackgroundColor:x=>{const l=lvc(x.parsed.y,c);return l==2?css('--ng'):l==1?css('--wn'):COL[k%10]},pointRadius:x=>{const l=lvc(x.parsed.y,c);return l==2?5:l==1?4:3}})).concat([lim(c.hi,c.x?css('--mu'):css('--ng'),'Cận trên'),lim(c.lo,c.x?css('--mu'):css('--ng'),'Cận dưới'),lim(c.nom,css('--ok'),'Danh nghĩa')]),},
+pointBackgroundColor:x=>{const l=lvc(x.parsed.y,c);return l==2?css('--ng'):l==1?css('--wn'):COL[k%10]},pointRadius:x=>{const l=lvc(x.parsed.y,c);return l==2?5:l==1?4:3}})).concat(c.ns?[lim(c.nom,css('--ok'),'Danh nghĩa')]:[lim(c.hi,c.x?css('--mu'):css('--ng'),'Cận trên'),lim(c.lo,c.x?css('--mu'):css('--ng'),'Cận dưới'),lim(c.nom,css('--ok'),'Danh nghĩa')]),},
 options:{maintainAspectRatio:false,interaction:{mode:'nearest',intersect:false},scales:{y:{min:c.lo===0&&c.hi===POS?0:y0-pd,max:y1+pd},x:{type:'linear',min:-.5,max:dd.length-.5,afterBuildTicks:a=>{a.ticks=dd.map((_,j)=>({value:j})).filter((_,j)=>j%stp==0)},ticks:{maxRotation:0,autoSkip:false,callback:v=>dd[v]?dm(dd[v]):''}}},plugins:{legend:{labels:{boxWidth:8,padding:6,filter:i=>!/^(Cận|Danh)/.test(i.text)}},tooltip:{callbacks:{title:it=>{const s=V[it[0].dataIndex];const h=tmOf(s);return dm(s[0])+' · '+s[1]+(st.mc?'':' · máy '+s[2])+(h?' · '+h.split(' ')[0]:'')+(s[3]?' (OK)':' (NG)')}}}}}})});
 const LD=V.length?V[V.length-1][0]:'',VL=latestPer(V);
-DATA.CH.forEach((c,i)=>{const L2=VL.some(s=>c.s.some(p=>lvc(s[4][p],c)==2)),L1=!L2&&VL.some(s=>c.s.some(p=>lvc(s[4][p],c)==1)),el=$('ch'+i).closest('.card');el.style.order=c.x?3:L2?0:L1?1:2;el.classList.toggle('warn',L2);el.classList.toggle('wn',L1);el.querySelector('h2 span').textContent=(L2||L1?'⚠ ':'')+chT(c);el.querySelector('.tb').innerHTML=ctab(c,V)});
+DATA.CH.forEach((c,i)=>{const L2=VL.some(s=>c.s.some(p=>lvc(s[4][p],c)==2)),L1=!L2&&VL.some(s=>c.s.some(p=>lvc(s[4][p],c)==1)),el=$('ch'+i).closest('.card');el.style.order=c.x?3:L2?0:L1?1:2;el.classList.toggle('warn',L2);el.classList.toggle('wn',L1);el.querySelector('h2 span').innerHTML=(L2||L1?'⚠ ':'')+chT(c);el.querySelector('.tb').innerHTML=ctab(c,V)});
 xdraw(V,VL);{const m8=DATA.d8&&DATA.d8.length;$('dc').classList.toggle('nod8',!m8);if(m8)dsec(V)}}
 const latestPer=rows=>{const m=new Map();rows.forEach(x=>m.set(x[2],x));return[...m.values()]},HDR_MIN=3,IDLE_D=3,HIX={},idleOf=rows=>{let L0='';const last={};rows.forEach(x=>{if(x[0]>L0)L0=x[0];if(!last[x[2]]||x[0]>last[x[2]])last[x[2]]=x[0]});const cut=L0?new Date(Date.parse(L0+'T00:00:00Z')-(IDLE_D-1)*864e5).toISOString().slice(0,10):'';return new Set(Object.keys(last).filter(m=>last[m]<cut))},stickyL=()=>{const cn={},ID=idleOf(S);S.forEach(x=>cn[x[2]]=(cn[x[2]]||0)+1);return latestPer(S.filter(x=>(!st.mc||x[2]===st.mc)&&(!st.ca||x[1]===st.ca)&&(st.mc||(cn[x[2]]>=(pkOf(DATA)=='x'?1:HDR_MIN)&&!ID.has(x[2])))))},WM=0.2,lv=(v,lo,hi)=>{if(v==null)return 0;if(v<lo-1e-9||v>hi+1e-9)return 2;const m=(hi-lo)*WM,one=lo===0&&hi===POS;return m>0&&((!one&&v<lo+m)||v>hi-m)?1:0},cl=l=>l==2?'bad':l==1?'wn':'';
 const lvc=(v,c)=>c.x?0:lv(v,c.lo,c.hi);
@@ -872,6 +873,17 @@ P.CD.forEach((c,i)=>{if(rs.has(c.r))shr(c,rf('CD',i))});P.CH.forEach((c,i)=>{if(
 if(!aff.size)return;P.S.forEach(s=>{const ng=s[5].filter(i=>!aff.has(i));aff.forEach(i=>{const v=s[6][i],d=P.dims[i];if(v!=null&&d&&(v<d.lo-1e-9||v>d.hi+1e-9))ng.push(i)});ng.sort((a,b)=>a-b);s[5]=ng;s[3]=ng.length?0:1})}
 
 const oldPk=P=>pkOf(P)==='x';
+/* CTP theo PDF Calypso: kích thước 4–16 mỗi mục một danh nghĩa riêng (72.45, 132.45…) nên tách từng biểu đồ */
+function fixCtp(P){if(!/CTP/i.test(P.label||''))return;const bad=t=>/^Khoảng cách kích thước \d+[–-]\d+/.test(t||'');
+const nn=n=>{const m=/\((\d+(?:\.\d+)?)\)/.exec(n);return m?m[1]:''},tt=n=>{const m=/^(\d+)/.exec(n);return 'Khoảng cách '+nn(n)+' ('+(m?m[1]:n)+')'};
+const CH=[];P.CH.forEach(c=>{if(!bad(c.t)){CH.push(c);return}c.s.forEach(j=>{const o=P.CD[j];CH.push({t:tt(o.n),s:[j],nom:c.nom,lo:c.lo,hi:c.hi})})});P.CH=CH;
+/* X/Y/Angle của CTP: có trong file đo nhưng không có dung sai → chỉ xem, không tính NG; gộp theo danh nghĩa giống nhau */
+if(!P.dims.some(d=>d.n==='X 1')){const L=[['X 1',13.5],['Y 1',-378.25],['X 2',63.5],['Y 2',-378.25],['X 3',13.5],['Y 3',183.15],['X 4',63.5],['Y 4',183.15],['Angle',89.7]],r0=9001,ix={};
+L.forEach(([n,nom],k)=>{ix[n]=P.dims.length;P.dims.push({n,kt:'',r:r0+k,nom,lo:nom-999,hi:nom+999,x:1});P.CD.push({r:r0+k,n,nom,lo:nom-999,hi:nom+999})});
+P.S.forEach(s=>{while(s[6].length<P.dims.length)s[6].push(null);while(s[4].length<P.CD.length)s[4].push(null)});
+[['X 13.5 (X1, X3)',['X 1','X 3'],13.5],['X 63.5 (X2, X4)',['X 2','X 4'],63.5],['Y -378.25 (Y1, Y2)',['Y 1','Y 2'],-378.25],['Y 183.15 (Y3, Y4)',['Y 3','Y 4'],183.15],['Góc 89.7 (Angle)',['Angle'],89.7]].forEach(([t,ns,nom])=>{
+P.G.push({t,d:ns.map(n=>ix[n]),x:1});P.CH.push({t,s:ns.map(n=>ix[n]),nom,lo:nom-999,hi:nom+999,x:1,ns:1})})}
+const G=[];P.G.forEach(g=>{if(!bad(g.t)){G.push(g);return}g.d.forEach(i=>G.push({t:tt(P.dims[i].n),d:[i]}))});P.G=G}
 /* Spec do admin sửa (lưu ở tab Spec của Sheet): khóa = mã hàng|tên nhóm KT */
 let SPO={};try{SPO=JSON.parse(localStorage.getItem('v710_spo')||'{}')||{}}catch(e){}
 const spKey=P=>Object.keys(ALL.P).find(k=>ALL.P[k].label===P.label)||'';
@@ -879,16 +891,19 @@ function spApply(P){const k=spKey(P);if(!k)return;const aff=new Set(),
 ap=(x,o)=>{if(!x||typeof x.lo!='number')return false;if(o){if(!x.spo){x.ob=[x.lo,x.hi];x.spo=1}x.lo=o.lo;x.hi=o.hi;if(x.sv)x.sv=[o.lo,o.hi];return true}if(x.spo){x.lo=x.ob[0];x.hi=x.ob[1];if(x.sv)x.sv=[x.lo,x.hi];delete x.spo;delete x.ob;return true}return false};
 P.CH.forEach(c=>{const o=SPO[k+'|'+c.t];ap(c,o);c.s.forEach(j=>ap(P.CD[j],o));P.G.forEach(g=>{if(g.t===c.t)g.d.forEach(i=>{if(ap(P.dims[i],o))aff.add(i)})})});
 if(!aff.size)return;P.S.forEach(s=>{const ng=s[5].filter(i=>!aff.has(i));aff.forEach(i=>{const v=s[6][i],d=P.dims[i];if(v!=null&&d&&(v<d.lo-1e-9||v>d.hi+1e-9))ng.push(i)});ng.sort((a,b)=>a-b);s[5]=ng;s[3]=ng.length?0:1})}
-function fixAll(P){if(/PLATE/i.test(P.label||''))P.S.forEach(r=>{r[2]=pcdMc(r[2])});if(oldPk(P)){fixHole(P);fixShrink(P)}fixShift(P);fixKT(P);fixPos(P);fixInfo(P);fixNom(P);fixTight(P);fixHide(P);spApply(P)}
+function fixAll(P){fixCtp(P);if(/PLATE/i.test(P.label||''))P.S.forEach(r=>{r[2]=pcdMc(r[2])});if(oldPk(P)){fixHole(P);fixShrink(P)}fixShift(P);fixKT(P);fixPos(P);fixInfo(P);fixNom(P);fixTight(P);fixHide(P);spApply(P)}
 const KTM=new WeakMap(),ktMap=P=>{let m=KTM.get(P.dims);if(!m){m={};P.dims.forEach(d=>{const k=ktN(d.kt);if(/^KT/i.test(k)&&!(d.r in m))m[d.r]=k});KTM.set(P.dims,m)}return m};
 const KTC=new WeakMap(),ktCnt=P=>{let c=KTC.get(P.dims);if(!c){c={};const M=ktMap(P);P.dims.forEach(d=>{const k=M[d.r];if(k)c[k]=(c[k]||0)+1});KTC.set(P.dims,c)}return c};
 const kOnly=o=>o?(ktMap(DATA)[o.r]||o.n):'',sLbl=o=>{const k=kOnly(o);return o&&k!==o.n&&ktCnt(DATA)[k]>1?k+' · '+String(o.n).replace(/\s*\(dòng \d+\)$/,''):k};
 const n4=v=>String(+(+v).toFixed(4)),tolTxt=(nom,lo,hi)=>{const u=+(hi-nom).toFixed(4),l=+(lo-nom).toFixed(4),sg=v=>(v>0?'+':v<0?'−':'')+Math.abs(v);return Math.abs(u+l)<1e-9?'±'+Math.abs(u):sg(u)+' / '+sg(l)};
-function ktHead(rs,c,fb){const M=ktMap(DATA),T=KTF[pkOf(DATA)]||{},ks=rs.map(r=>M[r]).filter(Boolean),one=uniq(ks),base=one.length==1?one:uniq(ks.map(k=>k.replace(/\.\d+$/,'')));
+function ktHead(rs,c,fb){if(c.ns)return String(c.t).replace(/&/g,'&amp;').replace(/</g,'&lt;');const M=ktMap(DATA),T=KTF[pkOf(DATA)]||{},ks=rs.map(r=>M[r]).filter(Boolean),one=uniq(ks),base=one.length==1?one:uniq(ks.map(k=>k.replace(/\.\d+$/,'')));
 const tg=/thu hẹp/.test(c.t||'');let nom=c.nom;const x=T[rs[0]];
 if(x&&!tg&&Math.abs(x[2]-c.lo)<1e-6&&Math.abs(x[3]-c.hi)<1e-6&&rs.every(r=>{const y=T[r];return y&&y[1]===x[1]&&y[2]===x[2]&&y[3]===x[3]}))nom=x[1];
 const sp=n4(nom)+' '+tolTxt(nom,c.lo,c.hi)+(tg?' · spec thu hẹp '+TIGHT_D:'');
-return base.length?base.join(' / ')+' · '+sp:String(fb||c.t||'').replace(/\s*·\s*spec thu hẹp.*$/,'')+' · '+sp}
+const ix=DATA.dims.findIndex(d=>d.r===rs[0]),rw=((BL[DATA.label]||{}).dims||[])[ix];let bl='';
+if(rw&&!tg&&(Math.abs(rw[0]-c.lo)>1e-6||Math.abs(rw[1]-c.hi)>1e-6))bl=` <span class="bl">${tolTxt(nom,rw[0],rw[1])}</span>`;
+const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+return esc(base.length?base.join(' / ')+' · '+sp:String(fb||c.t||'').replace(/\s*·\s*spec thu hẹp.*$/,'').replace(/^Kích thước\s*/,'')+' · '+sp)+bl}
 /* v3.7: nhóm dữ liệu theo KT (KT1, KT2, … đến hết); kích thước chưa có KT để cuối theo nhóm cũ */
 const KTG=new WeakMap(),ktNum=s=>(s.match(/\d+/g)||[]).map(Number),ktCmp=(a,b)=>{const x=ktNum(a),y=ktNum(b),z0=v=>v[0]===0?1:0;if(z0(x)!=z0(y))return z0(x)-z0(y);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]??-1)-(y[i]??-1);if(d)return d}return a.localeCompare(b)};
 function ktGroups(P){let g=KTG.get(P.dims);if(g)return g;const M=ktMap(P),T=KTF[pkOf(P)]||{},by={},bc={};
