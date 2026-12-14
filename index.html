@@ -893,7 +893,7 @@ P.S.forEach(s=>{const ng=s[5].filter(i=>!aff.has(i));aff.forEach(i=>{const v=s[6
 let SPO={};try{SPO=JSON.parse(localStorage.getItem('v710_spo')||'{}')||{}}catch(e){}
 const spKey=P=>Object.keys(ALL.P).find(k=>ALL.P[k].label===P.label)||'';
 function spApply(P){const k=spKey(P);if(!k)return;const aff=new Set(),
-ap=(x,o)=>{if(!x||typeof x.lo!='number')return false;if(o){if(!x.spo){x.ob=[x.lo,x.hi];x.spo=1}x.lo=o.lo;x.hi=o.hi;if(x.sv)x.sv=[o.lo,o.hi];return true}if(x.spo){x.lo=x.ob[0];x.hi=x.ob[1];if(x.sv)x.sv=[x.lo,x.hi];delete x.spo;delete x.ob;return true}return false};
+ap=(x,o)=>{if(!x||typeof x.lo!='number')return false;if(o){if(!x.spo){x.ob=[x.lo,x.hi,x.nom];x.spo=1}x.lo=o.lo;x.hi=o.hi;if(o.nom!=null)x.nom=o.nom;else if(x.ob[2]!==undefined)x.nom=x.ob[2];if(x.sv)x.sv=[o.lo,o.hi];return true}if(x.spo){x.lo=x.ob[0];x.hi=x.ob[1];if(x.ob[2]!==undefined)x.nom=x.ob[2];if(x.sv)x.sv=[x.lo,x.hi];delete x.spo;delete x.ob;return true}return false};
 P.CH.forEach(c=>{const o=SPO[k+'|'+c.t];ap(c,o);c.s.forEach(j=>ap(P.CD[j],o));P.G.forEach(g=>{if(g.t===c.t)g.d.forEach(i=>{if(ap(P.dims[i],o))aff.add(i)})})});
 if(!aff.size)return;P.S.forEach(s=>{const ng=s[5].filter(i=>!aff.has(i));aff.forEach(i=>{const v=s[6][i],d=P.dims[i];if(v!=null&&d&&(v<d.lo-1e-9||v>d.hi+1e-9))ng.push(i)});ng.sort((a,b)=>a-b);s[5]=ng;s[3]=ng.length?0:1})}
 function fixAll(P){fixCtp(P);if(/PLATE/i.test(P.label||''))P.S.forEach(r=>{r[2]=pcdMc(r[2])});if(oldPk(P)){fixHole(P);fixShrink(P)}fixShift(P);fixKT(P);fixPos(P);fixInfo(P);fixNom(P);fixTight(P);fixHide(P);spApply(P)}
@@ -1167,26 +1167,26 @@ const spAdm=()=>{try{return localStorage.getItem('v710_adm')==='1'&&!!qnUid()}ca
 function spBtn(h){let b=h.querySelector('.sp');const t=h.querySelector('.vb[data-i]'),i=t&&t.dataset.i;if(!spAdm()||!t||!/^\d+$/.test(i)){if(b)b.remove();return}
 if(!b){b=document.createElement('button');b.className='vb sp';b.textContent='⚙';b.title='Sửa spec (admin)';h.insertBefore(b,h.querySelector('.vb:not(.qe)')||t)}b.dataset.sp=i}
 let SPD=null;
-function spOpen(i){const c=DATA.CH[i];if(!c)return;const k=st.p,o=c.spo?c.ob:[c.lo,c.hi];SPD={i,k,t:c.t,nom:c.nom,lo:c.lo,hi:c.hi,def:o,ov:!!SPO[k+'|'+c.t],err:'',busy:0};spDraw()}
+function spOpen(i){const c=DATA.CH[i];if(!c)return;const k=st.p,o=c.spo?c.ob:[c.lo,c.hi,c.nom];SPD={i,k,t:c.t,nom:c.nom,lo:c.lo,hi:c.hi,def:o,ov:!!SPO[k+'|'+c.t],err:'',busy:0};spDraw()}
 function spDraw(){let e=$('spd');if(!e){e=document.createElement('div');e.id='spd';document.body.appendChild(e)}const D=SPD;if(!D){e.innerHTML='';return}
 const n4=v=>String(+(+v).toFixed(4));
-e.innerHTML=`<div class="qnov" id="spov"><div class="qnd" style="max-width:380px"><div class="qnt"><b>⚙ Sửa spec</b><span class="qv"></span><button id="spx" aria-label="Đóng">✕</button></div><div class="qnbd"><div class="qnr"><b>${D.t}</b></div><div class="qv">${PNM[D.k]||D.k} · danh nghĩa ${n4(D.nom)} (không đổi) · mặc định ${n4(D.def[0])} … ${n4(D.def[1])}</div>
-<div class="qnr" style="margin-top:8px"><label>Cận dưới<input id="splo" type="number" step="any" value="${D.vlo!=null?D.vlo:n4(D.lo)}" inputmode="decimal"></label><label>Cận trên<input id="sphi" type="number" step="any" value="${D.vhi!=null?D.vhi:n4(D.hi)}" inputmode="decimal"></label></div>
+e.innerHTML=`<div class="qnov" id="spov"><div class="qnd" style="max-width:380px"><div class="qnt"><b>⚙ Sửa spec</b><span class="qv"></span><button id="spx" aria-label="Đóng">✕</button></div><div class="qnbd"><div class="qnr"><b>${D.t}</b></div><div class="qv">${PNM[D.k]||D.k} · mặc định: danh nghĩa ${n4(D.def[2])} · ${n4(D.def[0])} … ${n4(D.def[1])}</div>
+<div class="qnr" style="margin-top:8px"><label>Danh nghĩa<input id="spnom" type="number" step="any" value="${D.vnom!=null?D.vnom:n4(D.nom)}" inputmode="decimal"></label></div><div class="qnr"><label>Cận dưới<input id="splo" type="number" step="any" value="${D.vlo!=null?D.vlo:n4(D.lo)}" inputmode="decimal"></label><label>Cận trên<input id="sphi" type="number" step="any" value="${D.vhi!=null?D.vhi:n4(D.hi)}" inputmode="decimal"></label></div>
 ${D.err?`<div class="qv" style="color:var(--ng)">${D.err}</div>`:''}<div class="qnact"><button id="spr"${D.ov?'':' disabled'}>Về mặc định</button><button id="spc">Hủy</button><button id="sps" class="pri">${D.busy?'Đang lưu…':'Lưu'}</button></div></div></div></div>`;
 $('spx').onclick=$('spc').onclick=()=>{SPD=null;spDraw()};$('sps').onclick=()=>spSave(0);$('spr').onclick=()=>spSave(1)}
-async function spSave(reset){const D=SPD;if(!D||D.busy)return;const lo=$('splo').value,hi=$('sphi').value;D.vlo=lo;D.vhi=hi;
-if(!reset){if(lo===''||hi===''||!isFinite(+lo)||!isFinite(+hi)||+lo>=+hi){D.err='Cận dưới phải nhỏ hơn cận trên';spDraw();return}}
+async function spSave(reset){const D=SPD;if(!D||D.busy)return;const lo=$('splo').value,hi=$('sphi').value,nm=$('spnom').value;D.vlo=lo;D.vhi=hi;D.vnom=nm;
+if(!reset){if(lo===''||hi===''||nm===''||!isFinite(+lo)||!isFinite(+hi)||!isFinite(+nm)||+lo>=+hi){D.err='Cận dưới phải nhỏ hơn cận trên';spDraw();return}}
 const u=gsUrl();if(!u){D.err='Chưa có link Sheet';spDraw();return}
 D.busy=1;D.err='';spDraw();
-const q=new URLSearchParams({action:'setspec',uid:qnUid(),p:D.k,pn:PNM[D.k]||D.k,g:D.t,lo:reset?'':lo,hi:reset?'':hi,blo:D.lo,bhi:D.hi});
+const q=new URLSearchParams({action:'setspec',uid:qnUid(),p:D.k,pn:PNM[D.k]||D.k,g:D.t,lo:reset?'':lo,hi:reset?'':hi,nom:reset?'':nm,blo:D.lo,bhi:D.hi,bnom:D.nom});
 try{const r=await fetch(u+(u.includes('?')?'&':'?')+q.toString()),j=await r.json();
 if(!j||!j.ok){D.busy=0;D.err=(j&&j.err)||'Lỗi lưu';spDraw();return}
-const key=D.k+'|'+D.t;if(reset)delete SPO[key];else SPO[key]={lo:+lo,hi:+hi};
+const key=D.k+'|'+D.t;if(reset)delete SPO[key];else SPO[key]={lo:+lo,hi:+hi,nom:+nm};
 try{localStorage.setItem('v710_spo',JSON.stringify(SPO))}catch(x){}
 SPD=null;spDraw();spRefresh();qnToast(reset?'Đã về spec mặc định':'Đã lưu spec mới')}
 catch(x){D.busy=0;D.err='Không kết nối được Sheet';spDraw()}}
 function spRefresh(){for(const k in ALL.P)spApply(ALL.P[k]);const sv={...st};try{setP(st.p);Object.assign(st,sv);render();qnChart()}catch(e){}}
-async function spPull(){const u=gsUrl();if(!u)return;try{const j=await(await fetch(u+(u.includes('?')?'&':'?')+'action=specs')).json();if(!j||!j.ok)return;const n={};j.specs.forEach(x=>{n[x.p+'|'+x.g]={lo:x.lo,hi:x.hi}});
+async function spPull(){const u=gsUrl();if(!u)return;try{const j=await(await fetch(u+(u.includes('?')?'&':'?')+'action=specs')).json();if(!j||!j.ok)return;const n={};j.specs.forEach(x=>{n[x.p+'|'+x.g]={lo:x.lo,hi:x.hi,nom:x.nom==null?undefined:x.nom}});
 const id=qnUid();if(id){try{const w=await(await fetch(u+(u.includes('?')?'&':'?')+'action=who&id='+encodeURIComponent(id))).json();if(w&&w.ok){const a=w.adm?'1':'';if((localStorage.getItem('v710_adm')||'')!==a){localStorage.setItem('v710_adm',a);qnChart()}}}catch(e){}}
 if(JSON.stringify(n)!==JSON.stringify(SPO)){SPO=n;try{localStorage.setItem('v710_spo',JSON.stringify(SPO))}catch(e){}spRefresh()}}catch(e){}}
 document.addEventListener('click',e=>{const b=e.target.closest('.sp');if(b){e.stopPropagation();spOpen(+b.dataset.sp)}},true);
