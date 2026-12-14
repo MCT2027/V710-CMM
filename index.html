@@ -865,7 +865,7 @@ function fixHole(P){Object.keys(HOLE).forEach(t=>{const g=P.G.find(x=>x.t===t);i
 g.d.forEach(i=>{const d=P.dims[i];d.nom=nom;d.lo=lo;d.hi=hi;rs.add(d.r)});P.CD.forEach(c=>{if(rs.has(c.r)){c.nom=nom;c.lo=lo;c.hi=hi}});P.CH.forEach(c=>{if(c.t===t){c.nom=nom;c.lo=lo;c.hi=hi}});
 P.S.forEach(s=>{const ng=s[5].filter(i=>!ix.has(i));g.d.forEach(i=>{const v=s[6][i];if(v!=null&&(v<lo-1e-9||v>hi+1e-9))ng.push(i)});ng.sort((a,b)=>a-b);s[5]=ng;s[3]=ng.length?0:1})})}
 /* Thu hẹp spec: dải dung sai >=0.4 thu 30%, <0.4 thu 20% (chia đều 2 phía; một phía chỉ cận trên) cho các spec chưa được bóp dung sai; bỏ qua Ø5.6, Ø6 (đã đặt spec quản lý) và lỗ Ø7 CTP (spec quản lý <0.1). Idempotent: nhớ cận đã thu hẹp trong .sv */
-const SHR_SKIP=['Kích thước Ø5.6','Kích thước Ø6','Vị trí lỗ Ø7 (20-x) · spec quản lý <0.1','X 13.5 (X1, X3)','X 63.5 (X2, X4)','Y -378.25 (Y1, Y2)','Y 183.15 (Y3, Y4)','Góc 89.7 (Angle)'];
+const SHR_SKIP=['Kích thước Ø5.6','Kích thước Ø6','Vị trí lỗ Ø7 (20-x) · spec quản lý <0.1','Vị trí tâm lỗ X','Vị trí tâm lỗ Y','Góc 89.7 (Angle)'];
 function fixShrink(P){const B=(typeof BL!='undefined'&&BL[P.label])||{},rf=(a,i)=>B[a]&&B[a][i],shr=(o,ref)=>{if(!o||typeof o.lo!='number'||typeof o.hi!='number')return;let L=o.lo,H=o.hi;if(o.sv&&Math.abs(L-o.sv[0])<1e-9&&Math.abs(H-o.sv[1])<1e-9){if(o.ov){L=o.ov[0];H=o.ov[1]}else if(ref&&ref[0]!=null){L=ref[0];H=ref[1]}else return}
 const one=L===0&&o.nom===0,w=H-L,t=one?w:w/2,pc=t<0.1-1e-9?0.3:t<0.2-1e-9?0.4:0.5;let lo=L,hi=+(H-(one?w*pc:w*pc/2)).toFixed(4);if(!one)lo=+(L+w*pc/2).toFixed(4);if(hi<=lo)return;o.ov=[L,H];o.lo=lo;o.hi=hi;o.sv=[lo,hi]},aff=new Set(),rs=new Set();
 P.G.forEach(g=>{if(SHR_SKIP.includes(g.t)||g.x)return;g.d.forEach(i=>{aff.add(i);if(P.dims[i]){shr(P.dims[i],rf('dims',i));rs.add(P.dims[i].r)}})});
@@ -874,21 +874,29 @@ if(!aff.size)return;P.S.forEach(s=>{const ng=s[5].filter(i=>!aff.has(i));aff.for
 
 const oldPk=P=>pkOf(P)==='x';
 /* CTP theo PDF Calypso: kích thước 4–16 mỗi mục một danh nghĩa riêng (72.45, 132.45…) nên tách từng biểu đồ */
-function fixCtp(P){if(!/CTP/i.test(P.label||''))return;const bad=t=>/^Khoảng cách kích thước \d+[–-]\d+/.test(t||'');
-const nn=n=>{const m=/\((\d+(?:\.\d+)?)\)/.exec(n);return m?m[1]:''},tt=n=>{const m=/^(\d+)/.exec(n);return 'Khoảng cách '+nn(n)+' ('+(m?m[1]:n)+')'};
-const CH=[];P.CH.forEach(c=>{if(!bad(c.t)){CH.push(c);return}c.s.forEach(j=>{const o=P.CD[j];CH.push({t:tt(o.n),s:[j],nom:c.nom,lo:c.lo,hi:c.hi})})});P.CH=CH;
-{const G=[];P.G.forEach(g=>{if(!bad(g.t)){G.push(g);return}g.d.forEach(i=>G.push({t:tt(P.dims[i].n),d:[i]}))});P.G=G}
-/* X/Y/Angle của CTP: file đo không có dung sai → tạm áp dụng ±0.05; gộp theo danh nghĩa giống nhau */
-const XYT=0.05,XYL=[['X 1',13.5],['Y 1',-378.25],['X 2',63.5],['Y 2',-378.25],['X 3',13.5],['Y 3',183.15],['X 4',63.5],['Y 4',183.15],['Angle',89.7]],XYG=[['X 13.5 (X1, X3)',['X 1','X 3'],13.5],['X 63.5 (X2, X4)',['X 2','X 4'],63.5],['Y -378.25 (Y1, Y2)',['Y 1','Y 2'],-378.25],['Y 183.15 (Y3, Y4)',['Y 3','Y 4'],183.15],['Góc 89.7 (Angle)',['Angle'],89.7]],fr=v=>+v.toFixed(4);
-if(!P.dims.some(d=>d.n==='X 1')){XYL.forEach(([n,nom],k)=>{P.dims.push({n,kt:'',r:9001+k,nom,lo:0,hi:0});P.CD.push({r:9001+k,n,nom,lo:0,hi:0})});
+function fixCtp(P){if(!/CTP/i.test(P.label||''))return;
+const isD=n=>/^\d+ \(\d+(?:\.\d+)?\)$/.test(n||''),num=n=>+(/^\d+/.exec(n)||[0])[0],gt=n=>num(n)<=10?'Khoảng cách 4–10':'Khoảng cách 11–16';
+/* mục 4–16: danh nghĩa riêng từng mục nhưng lưu theo độ lệch → gom lại 2 nhóm 4–10 và 11–16 */
+{const m=[];P.CH.forEach((c,k)=>{if(c.s.length&&c.s.every(j=>isD(P.CD[j]&&P.CD[j].n)))m.push(k)});
+if(m.length){const f=P.CH[m[0]],all=[];P.CH.forEach(c=>{if(c.s.length&&c.s.every(j=>isD(P.CD[j].n)))c.s.forEach(j=>all.push(j))});
+all.sort((x,y)=>num(P.CD[x].n)-num(P.CD[y].n));const at=m[0],rest=P.CH.filter((c,k)=>!m.includes(k)),nw=['Khoảng cách 4–10','Khoảng cách 11–16'].map(t=>({t,s:all.filter(j=>gt(P.CD[j].n)===t),nom:f.nom,lo:f.lo,hi:f.hi})).filter(c=>c.s.length);rest.splice(at,0,...nw);P.CH=rest}}
+{const m=[];P.G.forEach((g,k)=>{if(g.d.length&&g.d.every(i=>isD(P.dims[i].n)))m.push(k)});
+if(m.length){const all=[];P.G.forEach(g=>{if(g.d.length&&g.d.every(i=>isD(P.dims[i].n)))g.d.forEach(i=>all.push(i))});all.sort((x,y)=>num(P.dims[x].n)-num(P.dims[y].n));
+const at=m[0],rest=P.G.filter((g,k)=>!m.includes(k)),nw=['Khoảng cách 4–10','Khoảng cách 11–16'].map(t=>({t,d:all.filter(i=>gt(P.dims[i].n)===t)})).filter(g=>g.d.length);rest.splice(at,0,...nw);P.G=rest}}
+/* X/Y/Angle: file đo không có dung sai → tạm ±0.05. X/Y lưu theo độ lệch (danh nghĩa 0) gom 1 biểu đồ; Angle riêng */
+const T=0.05,XY=[['X 1',13.5],['Y 1',-378.25],['X 2',63.5],['Y 2',-378.25],['X 3',13.5],['Y 3',183.15],['X 4',63.5],['Y 4',183.15]],ANG=89.7,
+nmOf=(n,nom)=>n+' ('+nom+')',fr=v=>+v.toFixed(4),R0=9001;
+if(!P.dims.some(d=>d.r===R0)){XY.concat([['Angle',ANG]]).forEach(([n],k)=>{P.dims.push({n,kt:'',r:R0+k,nom:0,lo:0,hi:0});P.CD.push({r:R0+k,n,nom:0,lo:0,hi:0})});
 P.S.forEach(s=>{while(s[6].length<P.dims.length)s[6].push(null);while(s[4].length<P.CD.length)s[4].push(null)})}
-const ix={};P.dims.forEach((d,i)=>ix[d.n]=i);const cdx={};P.CD.forEach((d,i)=>cdx[d.n]=i);
-XYL.forEach(([n,nom])=>{[P.dims[ix[n]],P.CD[cdx[n]]].forEach(o=>{delete o.x;o.nom=nom;o.lo=fr(nom-XYT);o.hi=fr(nom+XYT)})});
-XYG.forEach(([t,ns,nom])=>{const gi=P.G.findIndex(g=>g.t===t),ci=P.CH.findIndex(c=>c.t===t),g={t,d:ns.map(n=>ix[n])},c={t,s:ns.map(n=>cdx[n]),nom,lo:fr(nom-XYT),hi:fr(nom+XYT)};if(gi<0)P.G.push(g);else P.G[gi]=g;if(ci<0)P.CH.push(c);else P.CH[ci]=c});
-{const aff=new Set(XYL.map(([n])=>ix[n])),dv=[];P.dims.forEach((d,i)=>{const m=/^\d+ \((\d+(?:\.\d+)?)\)$/.exec(d.n);if(m&&d.nom===0){dv.push([i,+m[1]]);aff.add(i)}});
-/* sửa mẫu CTP đã nạp nhầm giá trị thật (72.47) thay vì độ lệch (0.02) cho mục 4–16 */
-P.S.forEach(s=>dv.forEach(([i,nm])=>{const v=s[6][i];if(v!=null&&Math.abs(v-nm)<5&&Math.abs(v)>5){s[6][i]=+(v-nm).toFixed(4);const j=P.CD.findIndex(c=>c.r===P.dims[i].r);if(j>=0&&s[4][j]!=null)s[4][j]=s[6][i]}}));
-P.S.forEach(s=>{const ng=s[5].filter(i=>!aff.has(i));aff.forEach(i=>{const v=s[6][i],d=P.dims[i];if(v!=null&&(v<d.lo-1e-9||v>d.hi+1e-9))ng.push(i)});ng.sort((a,b)=>a-b);s[5]=ng;s[3]=ng.length?0:1})}}
+const di=r=>P.dims.findIndex(d=>d.r===r),ci=r=>P.CD.findIndex(d=>d.r===r),idx=[];
+XY.forEach(([n,nom],k)=>{const i=di(R0+k),j=ci(R0+k),nn=nmOf(n,nom);idx.push([i,j,nom]);[P.dims[i],P.CD[j]].forEach(o=>{delete o.x;o.n=nn;o.nom=0;o.lo=-T;o.hi=T})});
+{const i=di(R0+8),j=ci(R0+8);[P.dims[i],P.CD[j]].forEach(o=>{delete o.x;o.n='Angle';o.nom=ANG;o.lo=fr(ANG-T);o.hi=fr(ANG+T)})}
+/* mẫu đã nạp bằng bản cũ có giá trị thật (13.52) → đổi sang độ lệch */
+P.S.forEach(s=>idx.forEach(([i,j,nom])=>{const v=s[6][i];if(v!=null&&Math.abs(v-nom)<5&&Math.abs(v)>5){s[6][i]=fr(v-nom);if(j>=0&&s[4][j]!=null)s[4][j]=s[6][i]}}));
+const setG=(t,ds,cs,nom,lo,hi)=>{const gi=P.G.findIndex(g=>g.t===t),ki=P.CH.findIndex(c=>c.t===t),g={t,d:ds},c={t,s:cs,nom,lo,hi};if(gi<0)P.G.push(g);else P.G[gi]=g;if(ki<0)P.CH.push(c);else P.CH[ki]=c};
+P.G=P.G.filter(g=>!/^(X \d|Y -?\d|Góc 89|Vị trí tâm lỗ)/.test(g.t));P.CH=P.CH.filter(c=>!/^(X \d|Y -?\d|Góc 89|Vị trí tâm lỗ)/.test(c.t));
+[['X',0],['Y',1]].forEach(([L,r])=>{const q=idx.filter((a,k)=>k%2===r);setG('Vị trí tâm lỗ '+L,q.map(a=>a[0]),q.map(a=>a[1]),0,-T,T)});setG('Góc 89.7 (Angle)',[di(R0+8)],[ci(R0+8)],ANG,fr(ANG-T),fr(ANG+T));
+{const aff=new Set(P.dims.map((d,i)=>i).filter(i=>P.dims[i].r>=R0&&P.dims[i].r<=R0+8||isD(P.dims[i].n)));P.S.forEach(s=>{const ng=s[5].filter(i=>!aff.has(i));aff.forEach(i=>{const v=s[6][i],d=P.dims[i];if(v!=null&&(v<d.lo-1e-9||v>d.hi+1e-9))ng.push(i)});ng.sort((a,b)=>a-b);s[5]=ng;s[3]=ng.length?0:1})}}
 /* Spec do admin sửa (lưu ở tab Spec của Sheet): khóa = mã hàng|tên nhóm KT */
 let SPO={};try{SPO=JSON.parse(localStorage.getItem('v710_spo')||'{}')||{}}catch(e){}
 const spKey=P=>Object.keys(ALL.P).find(k=>ALL.P[k].label===P.label)||'';
@@ -955,7 +963,7 @@ const nm=s=>s.replace(/값/g,'').replace(/직경/g,'Ø').replace(/길이/g,'Dài
 const P=JSON.parse(JSON.stringify(ALL.P[k])),tm={},used={};
 R.forEach(r=>{const n=nm(r[ci.id]);(tm[n]=tm[n]||[]).push(r)});
 /* tên trùng trong bảng (vd 29-1..29-4): lần đầu lấy actual, lần sau lấy toạ độ Z của điểm đo */
-const g=P.dims.map(d=>{let n=d.n.trim().toLowerCase(),L=tm[n];if(!L&&k==='ctp'){const n2=n.split(/[\s(]/)[0];if(tm[n2]){n=n2;L=tm[n2]}}if(!L)return null;const j=used[n]=(used[n]||0);used[n]++;return j<L.length?(k==='ctp'&&d.nom===0&&ci.nm>=0&&+L[j][ci.nm]&&isFinite(L[j][ci.nm])?rv(+L[j][ci.a]-+L[j][ci.nm]):rv(L[j][ci.a])):(ci.z>=0?rv(L[0][ci.z]):null)});
+const g=P.dims.map(d=>{let n=d.n.trim().toLowerCase(),L=tm[n];if(!L&&k==='ctp'){const n2=(/^[xy] \d/.exec(n)||[n.split(/[\s(]/)[0]])[0];if(tm[n2]){n=n2;L=tm[n2]}}if(!L)return null;const j=used[n]=(used[n]||0);used[n]++;return j<L.length?(k==='ctp'&&d.nom===0&&ci.nm>=0&&+L[j][ci.nm]&&isFinite(L[j][ci.nm])?rv(+L[j][ci.a]-+L[j][ci.nm]):rv(L[j][ci.a])):(ci.z>=0?rv(L[0][ci.z]):null)});
 const hit=g.filter(v=>v!=null).length;
 if(hit<P.dims.length*.8)throw new Error('chỉ khớp '+hit+'/'+P.dims.length+' kích thước — sai mã hàng?');
 const bi={};P.dims.forEach((d,i)=>bi[d.r]=i);
