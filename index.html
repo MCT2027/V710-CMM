@@ -885,7 +885,10 @@ P.S.forEach(s=>{while(s[6].length<P.dims.length)s[6].push(null);while(s[4].lengt
 const ix={};P.dims.forEach((d,i)=>ix[d.n]=i);const cdx={};P.CD.forEach((d,i)=>cdx[d.n]=i);
 XYL.forEach(([n,nom])=>{[P.dims[ix[n]],P.CD[cdx[n]]].forEach(o=>{delete o.x;o.nom=nom;o.lo=fr(nom-XYT);o.hi=fr(nom+XYT)})});
 XYG.forEach(([t,ns,nom])=>{const gi=P.G.findIndex(g=>g.t===t),ci=P.CH.findIndex(c=>c.t===t),g={t,d:ns.map(n=>ix[n])},c={t,s:ns.map(n=>cdx[n]),nom,lo:fr(nom-XYT),hi:fr(nom+XYT)};if(gi<0)P.G.push(g);else P.G[gi]=g;if(ci<0)P.CH.push(c);else P.CH[ci]=c});
-{const aff=new Set(XYL.map(([n])=>ix[n]));P.S.forEach(s=>{const ng=s[5].filter(i=>!aff.has(i));aff.forEach(i=>{const v=s[6][i],d=P.dims[i];if(v!=null&&(v<d.lo-1e-9||v>d.hi+1e-9))ng.push(i)});ng.sort((a,b)=>a-b);s[5]=ng;s[3]=ng.length?0:1})}}
+{const aff=new Set(XYL.map(([n])=>ix[n])),dv=[];P.dims.forEach((d,i)=>{const m=/^\d+ \((\d+(?:\.\d+)?)\)$/.exec(d.n);if(m&&d.nom===0){dv.push([i,+m[1]]);aff.add(i)}});
+/* sửa mẫu CTP đã nạp nhầm giá trị thật (72.47) thay vì độ lệch (0.02) cho mục 4–16 */
+P.S.forEach(s=>dv.forEach(([i,nm])=>{const v=s[6][i];if(v!=null&&Math.abs(v-nm)<5&&Math.abs(v)>5){s[6][i]=+(v-nm).toFixed(4);const j=P.CD.findIndex(c=>c.r===P.dims[i].r);if(j>=0&&s[4][j]!=null)s[4][j]=s[6][i]}}));
+P.S.forEach(s=>{const ng=s[5].filter(i=>!aff.has(i));aff.forEach(i=>{const v=s[6][i],d=P.dims[i];if(v!=null&&(v<d.lo-1e-9||v>d.hi+1e-9))ng.push(i)});ng.sort((a,b)=>a-b);s[5]=ng;s[3]=ng.length?0:1})}}
 /* Spec do admin sửa (lưu ở tab Spec của Sheet): khóa = mã hàng|tên nhóm KT */
 let SPO={};try{SPO=JSON.parse(localStorage.getItem('v710_spo')||'{}')||{}}catch(e){}
 const spKey=P=>Object.keys(ALL.P).find(k=>ALL.P[k].label===P.label)||'';
