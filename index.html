@@ -502,6 +502,7 @@ html,body{overflow-x:hidden;max-width:100%}
 #spd label{flex:1;font-size:12px;color:var(--mu);display:flex;flex-direction:column;gap:2px}#spd .qnact button:disabled{opacity:.4}
 .bl{margin-left:4px;font-weight:400;opacity:.45}
 .sgw{display:flex;gap:4px;align-items:center}.sgw input{flex:1;min-width:0}.sgn{flex:none;min-width:34px;min-height:34px;padding:0;border-radius:8px;font-weight:700}
+@media(pointer:fine){.qstar{padding:4px 5px;margin:-4px -5px;cursor:pointer}}
 </style>
 </head>
 <body class="fsc">
@@ -956,21 +957,22 @@ const ty=s=>/porche|porsche/i.test(s)?(/hole/i.test(s)?'phole':/mirror/i.test(s)
 let k=ty(R[0][ci.p]||'')||ty(f.name);
 if(!k)throw new Error('không nhận ra mã hàng (cột planid, tên file)');
 /* Porsche: 1 mẫu = file thân (MIRROR/NORMAL) + file lỗ (HOLE) cùng máy, đo cách nhau ≤4 giờ; file nào đến trước thì chờ trong v710_pend */
+let PART=0,RMH=0;
 if(k==='phole'||(k==='pmirror'||k==='pnormal')){const mk=String(R[0][ci.m]||'').trim(),isH=k==='phole',me=isH?'hole':'body',ot=isH?'body':'hole',WIN=4*36e5,t=f.lastModified||Date.now();
 let pd={};try{pd=JSON.parse(localStorage.getItem('v710_pend')||'{}')}catch(e){}
 for(const q in pd)if(Math.abs(t-pd[q].t)>2*864e5)delete pd[q];
 const o=pd[mk+'|'+ot];
-if(o&&Math.abs(t-o.t)<=WIN){delete pd[mk+'|'+ot];try{localStorage.setItem('v710_pend',JSON.stringify(pd))}catch(e){}
+if(o&&Math.abs(t-o.t)<=WIN){RMH=o.t;delete pd[mk+'|'+ot];try{localStorage.setItem('v710_pend',JSON.stringify(pd))}catch(e){}
 R=isH?o.R.concat(R):R.concat(o.R);k=isH?o.k:k;f={name:f.name,lastModified:Math.max(t,o.t)}}
 else{pd[mk+'|'+me]={R,k,t,n:f.name};try{localStorage.setItem('v710_pend',JSON.stringify(pd))}catch(e){}
-return `Máy ${mk}: đã nhận file ${isH?'lỗ (HOLE)':'thân ('+PNM[k]+')'}, đang chờ file ${isH?'thân (MIRROR hoặc NORMAL)':'lỗ (HOLE)'} cùng máy ${mk} (đo cách nhau ≤4 giờ) để ghép thành 1 mẫu`}}
+const kb=isH?(/mirror/i.test(f._p||'')?'pmirror':/normal/i.test(f._p||'')?'pnormal':''):'';if(!kb)return `Máy ${mk}: đã nhận file ${isH?'lỗ (HOLE)':'thân ('+PNM[k]+')'}, đang chờ file ${isH?'thân (MIRROR hoặc NORMAL)':'lỗ (HOLE)'} cùng máy ${mk} (đo cách nhau ≤4 giờ) để ghép thành 1 mẫu`;k=kb;PART=1}}
 const nm=s=>s.replace(/값/g,'').replace(/직경/g,'Ø').replace(/길이/g,'Dài ').replace(/폭/g,'Rộng ').replace(/평면도 /g,'Độ phẳng  ').trim().toLowerCase();
 const P=JSON.parse(JSON.stringify(ALL.P[k])),tm={},used={};
 R.forEach(r=>{const n=nm(r[ci.id]);(tm[n]=tm[n]||[]).push(r)});
 /* tên trùng trong bảng (vd 29-1..29-4): lần đầu lấy actual, lần sau lấy toạ độ Z của điểm đo */
 const g=P.dims.map(d=>{let n=d.n.trim().toLowerCase(),L=tm[n];if(!L&&k==='ctp'){const n2=(/^[xy] \d/.exec(n)||[n.split(/[\s(]/)[0]])[0];if(tm[n2]){n=n2;L=tm[n2]}}if(!L)return null;const j=used[n]=(used[n]||0);used[n]++;return j<L.length?(k==='ctp'&&d.nom===0&&ci.nm>=0&&+L[j][ci.nm]&&isFinite(L[j][ci.nm])?rv(+L[j][ci.a]-+L[j][ci.nm]):rv(L[j][ci.a])):(ci.z>=0?rv(L[0][ci.z]):null)});
 const hit=g.filter(v=>v!=null).length;
-if(hit<P.dims.length*.8)throw new Error('chỉ khớp '+hit+'/'+P.dims.length+' kích thước — sai mã hàng?');
+if(PART?hit<1:hit<P.dims.length*.8)throw new Error('chỉ khớp '+hit+'/'+P.dims.length+' kích thước — sai mã hàng?');
 const bi={};P.dims.forEach((d,i)=>bi[d.r]=i);
 const cd=P.CD.map(c=>bi[c.r]!=null?g[bi[c.r]]:null),ng=[];
 g.forEach((v,i)=>{const d=P.dims[i];if(v!=null&&(v<d.lo-1e-9||v>d.hi+1e-9))ng.push(i)});
@@ -979,11 +981,12 @@ const dt=new Date(f.lastModified||Date.now()),p2=n=>String(n).padStart(2,'0'),
 hh=dt.getHours(),ca=$('uc').value||caT(hh>=SH_D&&hh<SH_N?'Ngày CT':'Đêm CT',rm.tail,rm.night),
 /* ca ngày 08:00–20:00, ca đêm 20:00 → 08:00 hôm sau: file lưu trước 08:00 thuộc ca đêm của ngày hôm trước */
 dd=(/^Đêm/.test(ca)&&hh<SH_D)?new Date(dt.getFullYear(),dt.getMonth(),dt.getDate()-1):dt,dv=$('ud').value||`${dd.getFullYear()}-${p2(dd.getMonth()+1)}-${p2(dd.getDate())}`;
+if(RMH)P.S=P.S.filter(s=>!(s[10]==='H'&&s[2]===mc&&s[8]===RMH));
 const key=JSON.stringify(g);let dup=P.S.some(s=>s[2]===mc&&JSON.stringify(s[6])===key);
-if(!dup){const sm=[dv,ca,mc,ng.length?0:1,cd,ng,g,B,f.lastModified||B,'t8'];P.S.push(sm);uaNote(k,sm);P.S.sort(sdate)}else uaSkip();
+if(!dup){const sm=[dv,ca,mc,ng.length?0:1,cd,ng,g,B,f.lastModified||B,'t8'];if(PART)sm[10]='H';P.S.push(sm);uaNote(k,sm);P.S.sort(sdate)}else uaSkip();
 P.min=P.S[0][0];P.max=P.S[P.S.length-1][0];ALL.P[k]=P;LAST={k,mc};let sv='';
 if(stoP(k,P)){try{localStorage.setItem('v710_'+ALL.ver+'_last',JSON.stringify(LAST))}catch(e){}}else{sv=' (không lưu được trên thiết bị — bộ nhớ trình duyệt đầy)';SVERR=1}
-return dup?`${P.label}: mẫu máy ${mc} này đã có trong dữ liệu, không thêm lại`:`${P.label}: thêm 1 mẫu máy ${mc}${rm.tail?' (đuôi '+rm.tail+' → ca)':''} · ${dm(dv)} · ${ca} · ${ng.length?'NG ('+ng.length+' kích thước vượt spec)':'OK'} · khớp ${hit}/${P.dims.length}${sv}`}
+return dup?`${P.label}: mẫu máy ${mc} này đã có trong dữ liệu, không thêm lại`:`${P.label}: thêm 1 mẫu máy ${mc}${rm.tail?' (đuôi '+rm.tail+' → ca)':''} · ${dm(dv)} · ${ca} · ${ng.length?'NG ('+ng.length+' kích thước vượt spec)':'OK'} · khớp ${hit}/${P.dims.length}${PART?' · mới có file HOLE, sẽ tự ghép khi có file thân':''}${sv}`}
 /* Excel PCDMIS (1 file = 1 mẫu; cột DIMENSION / MEAS / NOMINAL / +TOL): dùng cho PLATE END SUPPORT */
 const pcdNorm=s=>String(s==null?'':s).trim().toUpperCase().replace(/^KT\s*/,'').replace(/[\s-]+/g,'_'),pcdKey=s=>/plate.?end.?support|v121.?0*14/i.test(s||'')?'plate':'';
 function pcdSheet(X,wb){for(const nm of wb.SheetNames){const w=wb.Sheets[nm];if(!w||!w['!ref'])continue;const rg=X.utils.decode_range(w['!ref']),cl=(r,c)=>{const x=w[X.utils.encode_cell({r,c})];return x?x.v:undefined};
@@ -1129,13 +1132,14 @@ if(document.hidden||!document.hasFocus()){stopFlash();FLO=document.title;let on=
 async function fsScan(manual,all){if(!FSL.length||FSB)return;FSB=1;const t=$('fst');
 try{for(const h of FSL){if(h.queryPermission&&await h.queryPermission({mode:'read'})!=='granted'){if(manual&&await h.requestPermission({mode:'read'})==='granted'){}else{t.innerHTML='Thư mục “'+fsEsc(h.name)+'”: cần cấp quyền đọc lại — <button id="fsq">Kết nối lại</button>';$('fsq').onclick=()=>fsScan(1);FSB=0;return}}}
 t.textContent='Đang quét '+(FSL.length>1?FSL.length+' thư mục':'thư mục chung')+'…';const done=fsDone(),fl=[],fe=[];for(let i=0;i<FSL.length;i++){try{await fsList(FSL[i],i?'['+FSL[i].name+']/':'',0,fl)}catch(e){fe.push(FSL[i].name)}}const lim=all?0:Date.now()-FS_DAYS*864e5,todo=[];
-if(manual)OLD.clear();let ci=0;for(const x of fl){if(all&&++ci%50==0)t.textContent='Đang kiểm tra file '+ci+'/'+fl.length+'…';if(!all&&OLD.has(x.path))continue;const f=await x.e.getFile();if(f.lastModified<lim){OLD.add(x.path);continue}const key=x.path+'|'+f.size+'|'+f.lastModified;if(!done[key])todo.push({f,key})}
+if(manual)OLD.clear();let ci=0;for(const x of fl){if(all&&++ci%50==0)t.textContent='Đang kiểm tra file '+ci+'/'+fl.length+'…';if(!all&&OLD.has(x.path))continue;const f=await x.e.getFile();if(f.lastModified<lim){OLD.add(x.path);continue}const key=x.path+'|'+f.size+'|'+f.lastModified;if(!done[key])todo.push({f,key,p:x.path})}
 todo.sort((a,b)=>a.f.lastModified-b.f.lastModified);const out=[],ud=$('ud').value,uc=$('uc').value;$('ud').value='';$('uc').value='';LAST=null;let add=0;UA=uaNew();
-let xi=0;for(const x of todo){if(todo.length>5)t.textContent='Đang đọc file '+(++xi)+'/'+todo.length+' · '+x.f.name;try{SVERR=0;const m=await upd(x.f);UA.files++;out.push('✓ '+x.f.name+': '+m);const g=m.match(/thêm (\d+) mẫu/);if(g)add+=+g[1];if(!SVERR)done[x.key]=1}catch(e){UA.err++;out.push('✗ '+x.f.name+': '+e.message)}}
+FE=[];let xi=0;for(const x of todo){if(todo.length>5)t.textContent='Đang đọc file '+(++xi)+'/'+todo.length+' · '+x.f.name;try{SVERR=0;x.f._p=x.p||'';const m=await upd(x.f);UA.files++;out.push('✓ '+x.f.name+': '+m);const g=m.match(/thêm (\d+) mẫu/);if(g)add+=+g[1];if(!SVERR)done[x.key]=1}catch(e){UA.err++;FE.push([x.f.name,e.message]);out.push('✗ '+x.f.name+': '+e.message)}}
 $('ud').value=ud;$('uc').value=uc;const ks=Object.keys(done);if(ks.length>3000)ks.slice(0,ks.length-3000).forEach(k=>delete done[k]);try{localStorage.setItem(FSK(),JSON.stringify(done))}catch(e){}
 uaLog('Thư mục chung');if(UA&&UA.s.length&&(!manual||document.hidden))newAlert(UA.s);if(LAST){setP(LAST.k);st.mc=LAST.mc;stdV();render()}else setGen();ust();if(out.length)$('us').innerHTML+='<br>'+out.join('<br>');
-const hm=new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});t.innerHTML=(FSL.length>1?FSL.length+' thư mục: ':'Thư mục chung: ')+(todo.length?'đã đọc '+todo.length+' file mới, thêm <b>'+UA.s.length+'</b> mẫu'+(UA.skip?', '+UA.skip+' mẫu trùng bỏ qua':'')+(UA.err?', <b class="ng">'+UA.err+' file lỗi</b>':''):'không có file mới')+(fe.length?' · <b class="ng">không đọc được '+fe.map(fsEsc).join(', ')+'</b>':'')+' · '+hm}
+const hm=new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});t.innerHTML=(FSL.length>1?FSL.length+' thư mục: ':'Thư mục chung: ')+(todo.length?'đã đọc '+todo.length+' file mới, thêm <b>'+UA.s.length+'</b> mẫu'+(UA.skip?', '+UA.skip+' mẫu trùng bỏ qua':'')+(UA.err?', <b class="ng">'+UA.err+' file lỗi</b>':''):'không có file mới')+(fe.length?' · <b class="ng">không đọc được '+fe.map(fsEsc).join(', ')+'</b>':'')+' · '+hm+feHtml()}
 catch(e){t.textContent='✗ Thư mục chung: '+e.message}FSB=0}
+let FE=[];function feHtml(){if(!FE.length)return'';const g={};FE.forEach(([n,m])=>{(g[m]=g[m]||[]).push(n)});const w=FE.filter(([n])=>/58/.test(n)).map(([n,m])=>fsEsc(n)+' — '+fsEsc(m));return '<details style="margin-top:4px"><summary style="cursor:pointer">Xem lý do '+FE.length+' file lỗi</summary>'+Object.entries(g).sort((a,b)=>b[1].length-a[1].length).map(([m,l])=>'<div class="ln"><b class="ng">'+l.length+' file</b>: '+fsEsc(m)+'<br><span class="qv">VD: '+l.slice(0,4).map(fsEsc).join(' · ')+'</span></div>').join('')+(w.length?'<div class="ln"><b>File có “58”:</b><br>'+w.slice(0,10).join('<br>')+'</div>':'')+'</details>'}
 function fsUi(){document.body.classList.toggle('fsc',FSA);const n=FSL.length;$('fb').querySelectorAll('.fsb').forEach(b=>b.title=n?'Quét lại '+(n>1?n+' thư mục':'thư mục chung'):'Chọn thư mục dữ liệu');$('fsw').style.display=FSA?'':'none';$('fsr').style.display=$('fsx').style.display=$('fsall').style.display=n?'':'none';$('fsbell').style.display=n&&window.Notification&&Notification.permission!='granted'?'':'none';$('fsb').style.display=n>=FS_MAX?'none':'';$('fsb').textContent=n?'📁 Chọn thêm thư mục':'📁 Chọn thư mục';$('fsx').textContent=n>1?'✕ Bỏ tất cả':'✕ Bỏ kết nối';if(n)$('fsn').innerHTML='Đang theo dõi '+FSL.map((h,i)=>'“'+fsEsc(h.name)+'” <a href="#" data-fx="'+i+'" title="Bỏ thư mục này">✕</a>').join(' + ')+' — tự quét khi mở trang và mỗi 5 phút (file sửa trong '+FS_DAYS+' ngày gần nhất). Mỗi máy tính cần tự cấp quyền kết nối.'}
 $('ufd').onchange=e=>{const fl=[...e.target.files].filter(f=>/\.(xlsm|xlsx|xls|xlsb|csv|txt|tsv)$/i.test(f.name)&&!/^~\$/.test(f.name));e.target.value='';$('up').open=true;if(!fl.length){$('fsn').textContent='Thư mục không có file Excel/CSV/TXT.';return}const dt=new DataTransfer();fl.forEach(f=>dt.items.add(f));$('uf').files=dt.files;$('fsn').textContent='Đang nạp '+fl.length+' file từ thư mục (chỉ nạp 1 lần, không tự quét lại)…';$('uf').dispatchEvent(new Event('change'))};
 async function fsInit(){if(!FSA){$('fsw').style.display='';$('fsb').textContent='📂 Chọn thư mục (nạp 1 lần)';$('fsb').onclick=()=>$('ufd').click();$('fsr').style.display='none';$('fsx').style.display='none';$('fsall').style.display='none';$('fsbell').style.display='none';$('fsn').innerHTML='⚠ Trình duyệt hoặc cách mở file này không hỗ trợ theo dõi thư mục tự động. Nút bên cạnh vẫn nạp được mọi file trong thư mục đã chọn (một lần). Muốn tự quét, hãy mở báo cáo bằng Chrome/Edge trên máy tính.';return}
@@ -1281,9 +1285,9 @@ function qnPopShow(L,x,y,pin){if(!L.length)return;let e=$('qpop');if(!e){e=docum
 e.innerHTML='<div class="qph">★ Nội dung sửa'+(pin?'<button onclick="qnPopHide()" aria-label="Đóng">✕</button>':'')+'</div>'+L.slice(0,6).map(n=>qnLine(n,!st.mc)).join('')+(L.length>6?'<div class="qv">… và '+(L.length-6)+' lần sửa khác</div>':'');
 e.className='on';QPIN=!!pin;const w=e.offsetWidth,h=e.offsetHeight,vw=innerWidth,vh=innerHeight;let l=Math.min(Math.max(6,x-w/2),vw-w-6),tp=y+16;if(tp+h>vh-6)tp=Math.max(6,y-h-16);e.style.left=l+'px';e.style.top=tp+'px'}
 function qnBind(chart){const cv=chart.canvas;if(cv._qb)return;cv._qb=1;
-const hit=ev=>{const r=cv.getBoundingClientRect(),x=ev.clientX-r.left,y=ev.clientY-r.top,s=(cv._qc||chart)._qs||[];const f=(chart._qs||[]).filter(p=>Math.abs(p.x-x)<=12&&Math.abs(p.y-y)<=12);return f.length?{L:f.map(p=>p.n),x:ev.clientX,y:ev.clientY}:null};
-cv.addEventListener('mousemove',ev=>{const h=hit(ev);cv.style.cursor=h?'pointer':'';if(h)qnPopShow(h.L,h.x,h.y,false);else if(!QPIN)qnPopHide()});
-cv.addEventListener('mouseleave',()=>{if(!QPIN)qnPopHide()});
+const hit=ev=>{const r=cv.getBoundingClientRect(),x=ev.clientX-r.left,y=ev.clientY-r.top,s=(cv._qc||chart)._qs||[];const RR=matchMedia('(pointer:fine)').matches?24:14,f=(chart._qs||[]).filter(p=>Math.abs(p.x-x)<=RR&&Math.abs(p.y-y)<=RR);return f.length?{L:f.map(p=>p.n),x:ev.clientX,y:ev.clientY}:null};
+let hT=0;cv.addEventListener('mousemove',ev=>{const h=hit(ev);cv.style.cursor=h?'pointer':'';clearTimeout(hT);if(h)qnPopShow(h.L,h.x,h.y,false);else if(!QPIN)hT=setTimeout(qnPopHide,350)});
+cv.addEventListener('mouseleave',()=>{clearTimeout(hT);if(!QPIN)hT=setTimeout(qnPopHide,350)});
 cv.addEventListener('click',ev=>{const h=hit(ev);if(h){ev.stopPropagation();qnPopShow(h.L,h.x,h.y,true)}})}
 document.addEventListener('mouseover',e=>{const s=e.target.closest&&e.target.closest('.qstar');if(!s||!s.dataset.qs||QPIN)return;const r=s.getBoundingClientRect();qnPopShow(qnFor(st.p,st.mc||null,s.dataset.qs),r.left+r.width/2,r.bottom,false)});
 document.addEventListener('mouseout',e=>{const s=e.target.closest&&e.target.closest('.qstar');if(s&&!QPIN)qnPopHide()});
