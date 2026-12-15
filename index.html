@@ -501,6 +501,7 @@ html,body{overflow-x:hidden;max-width:100%}
 @media(min-width:601px){.pxi{display:none}}
 #spd label{flex:1;font-size:12px;color:var(--mu);display:flex;flex-direction:column;gap:2px}#spd .qnact button:disabled{opacity:.4}
 .bl{margin-left:4px;font-weight:400;opacity:.45}
+.sgw{display:flex;gap:4px;align-items:center}.sgw input{flex:1;min-width:0}.sgn{flex:none;min-width:34px;min-height:34px;padding:0;border-radius:8px;font-weight:700}
 </style>
 </head>
 <body class="fsc">
@@ -904,7 +905,9 @@ let SPO={};try{SPO=JSON.parse(localStorage.getItem('v710_spo')||'{}')||{}}catch(
 const spKey=P=>Object.keys(ALL.P).find(k=>ALL.P[k].label===P.label)||'';
 function spApply(P){const k=spKey(P);if(!k)return;const aff=new Set(),
 ap=(x,o)=>{if(!x||typeof x.lo!='number')return false;if(o){if(!x.spo){x.ob=[x.lo,x.hi,x.nom];x.spo=1}x.lo=o.lo;x.hi=o.hi;if(o.nom!=null)x.nom=o.nom;else if(x.ob[2]!==undefined)x.nom=x.ob[2];if(x.sv)x.sv=[o.lo,o.hi];return true}if(x.spo){x.lo=x.ob[0];x.hi=x.ob[1];if(x.ob[2]!==undefined)x.nom=x.ob[2];if(x.sv)x.sv=[x.lo,x.hi];delete x.spo;delete x.ob;return true}return false};
-P.CH.forEach(c=>{const o=SPO[k+'|'+c.t];ap(c,o);c.s.forEach(j=>ap(P.CD[j],o));P.G.forEach(g=>{if(g.t===c.t)g.d.forEach(i=>{if(ap(P.dims[i],o))aff.add(i)})})});
+const wr=new Map(),tcd=new Set();Object.keys(SPO).forEach(q=>{if(q.indexOf(k+'|@')===0)q.slice(k.length+2).split(',').forEach(r=>wr.set(+r,SPO[q]))});
+P.CH.forEach(c=>{const o=SPO[k+'|'+c.t];ap(c,o);c.s.forEach(j=>{tcd.add(j);ap(P.CD[j],o)});P.G.forEach(g=>{if(g.t===c.t)g.d.forEach(i=>{if(ap(P.dims[i],o))aff.add(i)})})});
+P.dims.forEach((d,i)=>{if(!aff.has(i)&&ap(d,wr.get(d.r)))aff.add(i)});P.CD.forEach((d,j)=>{if(!tcd.has(j))ap(d,wr.get(d.r))});
 if(!aff.size)return;P.S.forEach(s=>{const ng=s[5].filter(i=>!aff.has(i));aff.forEach(i=>{const v=s[6][i],d=P.dims[i];if(v!=null&&d&&(v<d.lo-1e-9||v>d.hi+1e-9))ng.push(i)});ng.sort((a,b)=>a-b);s[5]=ng;s[3]=ng.length?0:1})}
 function fixAll(P){fixCtp(P);if(/PLATE/i.test(P.label||''))P.S.forEach(r=>{r[2]=pcdMc(r[2])});if(oldPk(P)){fixHole(P);fixShrink(P)}fixShift(P);fixKT(P);fixPos(P);fixInfo(P);fixNom(P);fixTight(P);fixHide(P);spApply(P)}
 const KTM=new WeakMap(),ktMap=P=>{let m=KTM.get(P.dims);if(!m){m={};P.dims.forEach(d=>{const k=ktN(d.kt);if(/^KT/i.test(k)&&!(d.r in m))m[d.r]=k});KTM.set(P.dims,m)}return m};
@@ -1174,32 +1177,36 @@ let b=document.querySelector('.qe[data-main]');if(!b){b=document.createElement('
 let n=document.querySelector('.cnote[data-main]');if(!n){n=document.createElement('div');n.className='cnote';n.dataset.main=1;hh.after(n)}
 const L=qnFor(st.p,st.mc||null,kt);n.innerHTML=L.length?L.slice(0,2).map(x=>qnLine(x,!st.mc)).join(''):'';b.classList.toggle('has',!!L.length);qnStar(hh,L,b.parentNode===hh?b:null)}
 const spAdm=()=>{try{return localStorage.getItem('v710_adm')==='1'&&!!qnUid()}catch(e){return false}};
-function spBtn(h){let b=h.querySelector('.sp');const t=h.querySelector('.vb[data-i]'),i=t&&t.dataset.i;if(!spAdm()||!t||!/^\d+$/.test(i)){if(b)b.remove();return}
+function spBtn(h){let b=h.querySelector('.sp');const t=h.querySelector('.vb[data-i]'),i=t&&t.dataset.i;if(!spAdm()||!t||!/^x?\d+$/.test(i)){if(b)b.remove();return}
 if(!b){b=document.createElement('button');b.className='vb sp';b.textContent='⚙';b.title='Sửa spec (admin)';h.insertBefore(b,h.querySelector('.vb:not(.qe)')||t)}b.dataset.sp=i}
 let SPD=null;
-function spOpen(i){const c=DATA.CH[i];if(!c)return;const k=st.p,o=c.spo?c.ob:[c.lo,c.hi,c.nom];SPD={i,k,t:c.t,nom:c.nom,lo:c.lo,hi:c.hi,def:o,ov:!!SPO[k+'|'+c.t],err:'',busy:0};spDraw()}
+function spOpen(i){const k=st.p;let c,key,t,g;
+if(/^x/.test(String(i))){c=XC[+String(i).slice(1)];if(!c)return;const rs=c.ix.map(q=>DATA.dims[q].r);key='@'+rs.join(',');t=xT(c);g=c.ix.map(q=>DATA.dims[q]).find(d=>d.spo)||DATA.dims[c.ix[0]]}
+else{c=DATA.CH[i];if(!c)return;key=c.t;t=c.t;g=c}
+const o=g.spo?g.ob:[c.lo,c.hi,c.nom];SPD={i,k,t,key,nom:c.nom,lo:c.lo,hi:c.hi,def:[o[0],o[1],o[2]===undefined?c.nom:o[2]],ov:!!SPO[k+'|'+key],err:'',busy:0};spDraw()}
 function spDraw(){let e=$('spd');if(!e){e=document.createElement('div');e.id='spd';document.body.appendChild(e)}const D=SPD;if(!D){e.innerHTML='';return}
 const n4=v=>String(+(+v).toFixed(4));
 e.innerHTML=`<div class="qnov" id="spov"><div class="qnd" style="max-width:380px"><div class="qnt"><b>⚙ Sửa spec</b><span class="qv"></span><button id="spx" aria-label="Đóng">✕</button></div><div class="qnbd"><div class="qnr"><b>${D.t}</b></div><div class="qv">${PNM[D.k]||D.k} · mặc định: danh nghĩa ${n4(D.def[2])} · ${n4(D.def[0])} … ${n4(D.def[1])}</div>
-<div class="qnr" style="margin-top:8px"><label>Danh nghĩa<input id="spnom" type="number" step="any" value="${D.vnom!=null?D.vnom:n4(D.nom)}" inputmode="decimal"></label></div><div class="qnr"><label>Cận dưới<input id="splo" type="number" step="any" value="${D.vlo!=null?D.vlo:n4(D.lo)}" inputmode="decimal"></label><label>Cận trên<input id="sphi" type="number" step="any" value="${D.vhi!=null?D.vhi:n4(D.hi)}" inputmode="decimal"></label></div>
+<div class="qnr" style="margin-top:8px"><label>Danh nghĩa<span class="sgw"><input id="spnom" type="text" value="${D.vnom!=null?D.vnom:n4(D.nom)}" inputmode="decimal"><button type="button" class="sgn" data-s="+">+</button><button type="button" class="sgn" data-s="-">−</button></span></label></div><div class="qnr"><label>Cận dưới<span class="sgw"><input id="splo" type="text" value="${D.vlo!=null?D.vlo:n4(D.lo)}" inputmode="decimal"><button type="button" class="sgn" data-s="+">+</button><button type="button" class="sgn" data-s="-">−</button></span></label><label>Cận trên<span class="sgw"><input id="sphi" type="text" value="${D.vhi!=null?D.vhi:n4(D.hi)}" inputmode="decimal"><button type="button" class="sgn" data-s="+">+</button><button type="button" class="sgn" data-s="-">−</button></span></label></div>
 ${D.err?`<div class="qv" style="color:var(--ng)">${D.err}</div>`:''}<div class="qnact"><button id="spr"${D.ov?'':' disabled'}>Về mặc định</button><button id="spc">Hủy</button><button id="sps" class="pri">${D.busy?'Đang lưu…':'Lưu'}</button></div></div></div></div>`;
 $('spx').onclick=$('spc').onclick=()=>{SPD=null;spDraw()};$('sps').onclick=()=>spSave(0);$('spr').onclick=()=>spSave(1)}
-async function spSave(reset){const D=SPD;if(!D||D.busy)return;const lo=$('splo').value,hi=$('sphi').value,nm=$('spnom').value;D.vlo=lo;D.vhi=hi;D.vnom=nm;
+async function spSave(reset){const D=SPD;if(!D||D.busy)return;const cl=v=>v.trim().replace(',','.'),lo=cl($('splo').value),hi=cl($('sphi').value),nm=cl($('spnom').value);D.vlo=lo;D.vhi=hi;D.vnom=nm;
 if(!reset){if(lo===''||hi===''||nm===''||!isFinite(+lo)||!isFinite(+hi)||!isFinite(+nm)||+lo>=+hi){D.err='Cận dưới phải nhỏ hơn cận trên';spDraw();return}}
 const u=gsUrl();if(!u){D.err='Chưa có link Sheet';spDraw();return}
 D.busy=1;D.err='';spDraw();
-const q=new URLSearchParams({action:'setspec',uid:qnUid(),p:D.k,pn:PNM[D.k]||D.k,g:D.t,lo:reset?'':lo,hi:reset?'':hi,nom:reset?'':nm,blo:D.lo,bhi:D.hi,bnom:D.nom});
+const q=new URLSearchParams({action:'setspec',uid:qnUid(),p:D.k,pn:PNM[D.k]||D.k,g:D.key,gl:D.t,lo:reset?'':lo,hi:reset?'':hi,nom:reset?'':nm,blo:D.lo,bhi:D.hi,bnom:D.nom});
 try{const r=await fetch(u+(u.includes('?')?'&':'?')+q.toString()),j=await r.json();
 if(!j||!j.ok){D.busy=0;D.err=(j&&j.err)||'Lỗi lưu';spDraw();return}
-const key=D.k+'|'+D.t;if(reset)delete SPO[key];else SPO[key]={lo:+lo,hi:+hi,nom:+nm};
+const key=D.k+'|'+D.key;if(reset)delete SPO[key];else SPO[key]={lo:+lo,hi:+hi,nom:+nm};
 try{localStorage.setItem('v710_spo',JSON.stringify(SPO))}catch(x){}
 SPD=null;spDraw();spRefresh();qnToast(reset?'Đã về spec mặc định':'Đã lưu spec mới')}
 catch(x){D.busy=0;D.err='Không kết nối được Sheet';spDraw()}}
-function spRefresh(){for(const k in ALL.P)spApply(ALL.P[k]);const sv={...st};try{setP(st.p);Object.assign(st,sv);render();qnChart()}catch(e){}}
+function spRefresh(){for(const k in ALL.P)spApply(ALL.P[k]);XSIG=null;const sv={...st};try{setP(st.p);Object.assign(st,sv);render();qnChart()}catch(e){}}
 async function spPull(){const u=gsUrl();if(!u)return;try{const j=await(await fetch(u+(u.includes('?')?'&':'?')+'action=specs')).json();if(!j||!j.ok)return;const n={};j.specs.forEach(x=>{n[x.p+'|'+x.g]={lo:x.lo,hi:x.hi,nom:x.nom==null?undefined:x.nom}});
 const id=qnUid();if(id){try{const w=await(await fetch(u+(u.includes('?')?'&':'?')+'action=who&id='+encodeURIComponent(id))).json();if(w&&w.ok){const a=w.adm?'1':'';if((localStorage.getItem('v710_adm')||'')!==a){localStorage.setItem('v710_adm',a);qnChart()}}}catch(e){}}
 if(JSON.stringify(n)!==JSON.stringify(SPO)){SPO=n;try{localStorage.setItem('v710_spo',JSON.stringify(SPO))}catch(e){}spRefresh()}}catch(e){}}
-document.addEventListener('click',e=>{const b=e.target.closest('.sp');if(b){e.stopPropagation();spOpen(+b.dataset.sp)}},true);
+document.addEventListener('click',e=>{const q=e.target.closest('.sgn');if(q){e.preventDefault();e.stopPropagation();const i=q.parentElement.querySelector('input');if(i){let v=i.value.trim().replace(/^[+\-−]/,'');i.value=q.dataset.s+v;i.dispatchEvent(new Event('input',{bubbles:true}))}return}
+const b=e.target.closest('.sp');if(b){e.stopPropagation();spOpen(b.dataset.sp)}},true);
 function qnChart(){try{qnMain()}catch(e){}document.querySelectorAll('#cg .card, #xg .card, .card').forEach(cd=>{const h=cd.querySelector('h2');if(!h)return;spBtn(h);const kt=ktOf((h.querySelector('span')||h).textContent);if(!kt)return;
 let b=h.querySelector('.qe');if(!b){b=document.createElement('button');b.className='vb qe';b.textContent='✎';b.title='Sửa offset / ghi chú';h.insertBefore(b,h.querySelector('.vb:not(.qe)'))}b.dataset.qk=kt;
 let n=cd.querySelector('.cnote');if(!n){n=document.createElement('div');n.className='cnote';h.after(n)}
@@ -1218,7 +1225,7 @@ el.innerHTML=`<div class="qnov" id="qnov"><div class="qnd"><div class="qnt"><b>�
 ${S_.uid?`<div class="qnr">👤 <b>${S_.name||S_.uid}</b><button id="qnsw" class="lnk" style="margin-left:auto">Đổi người</button></div>`:`<div class="qnr"><input id="qnu" value="${S_.login}" placeholder="Nhập mã nhân viên" maxlength="20" autocomplete="off"><button id="qnlg" class="pri" style="min-height:34px;padding:0 12px">Đăng nhập</button></div>${S_.err?`<div class="qv" style="color:var(--ng)">${S_.err}</div>`:''}`}
 <div class="qns">1 · Lần sửa</div><div class="qnch">${Array.from({length:S_.lmax},(_,i)=>i+1).map(n=>`<button data-lan="${n}" class="${S_.lan===n?'on':''}">Lần ${n}</button>`).join('')}${S_.lmax<9?'<button data-ladd class="qadd" title="Thêm lần sửa">＋</button>':''}</div>
 <div class="qns">2 · Tọa độ gốc (chọn G)</div><div class="qnch">${['G54','G55','G56','G57','G58',...S_.xg].map(g=>`<button data-g="${g}" class="${S_.gs[g]?'on':''}">${g}</button>`).join('')}<button data-gadd class="qadd" title="Thêm mã G khác">＋</button></div>${S_.addg?'<div class="qnr"><input id="qxg" placeholder="Mã G khác, vd: G59 hoặc G54.1 P1" maxlength="14" autocomplete="off"><button id="qxok" class="pri" style="min-height:34px;padding:0 12px">Thêm</button></div>':''}
-${gl.map(g=>`<div class="qng"><b>${g}</b>${AX.map(k=>`<label>${k.toUpperCase()}<input data-ax="${g}|${k}" inputmode="decimal" placeholder="0.000" value="${S_.gs[g][k]??''}"></label>`).join('')}</div>`).join('')}
+${gl.map(g=>`<div class="qng"><b>${g}</b>${AX.map(k=>`<label>${k.toUpperCase()}<input data-ax="${g}|${k}" inputmode="decimal" placeholder="0.000" value="${S_.gs[g][k]??''}"><button type="button" class="sgn" data-s="+">+</button><button type="button" class="sgn" data-s="-">−</button></label>`).join('')}</div>`).join('')}
 ${gl.length?'<div class="qv">Nhập giá trị đã sửa (mm, có thể âm). Ô để trống = không sửa trục đó.</div>':''}
 <div class="qns">3 · Nội dung khác (nếu cần)</div><textarea id="qno" rows="2" maxlength="300" placeholder="Ví dụ: thay dao, đo lại, phôi lệch…">${S_.o.replace(/</g,'&lt;')}</textarea>
 <div class="qgsr">${url?'<span class="qv">Sheet: đã kết nối</span> <button id="qgsb" class="lnk">đổi link</button>':'<span class="qv" style="color:var(--ng)">Chưa có link Google Sheet — chỉ lưu trên máy này.</span>'}</div>
@@ -1255,6 +1262,12 @@ async function qnSend(n){const u=gsUrl();if(!u)return false;try{const r=await fe
 async function qnPull(){const u=gsUrl();if(!u)return;try{const r=await fetch(u+(u.includes('?')?'&':'?')+'action=list'),j=await r.json();if(!j||!j.ok)return;let ch=0;const ids=new Set(NOTES.map(n=>n.id));j.notes.forEach(n=>{if(!ids.has(n.id)){n.sent=true;NOTES.push(n);ch=1}else{const l=NOTES.find(x=>x.id===n.id);if(l&&l.sent===false){l.sent=true;ch=1}}});
 for(const n of NOTES.filter(x=>x.sent===false))await qnSend(n);
 if(ch){qnStore();try{qaRender();qnChart()}catch(e){}}}catch(e){}}
+/* chống chạm nhầm khi đang vuốt/cuộn: bỏ qua click ngay sau khi cuộn hoặc khi ngón tay đã trượt */
+let SCT=0,TX0=0,TY0=0,TMV=false;
+document.addEventListener('scroll',()=>{SCT=Date.now()},{capture:true,passive:true});
+document.addEventListener('touchstart',e=>{const t=e.touches[0];TX0=t.clientX;TY0=t.clientY;TMV=false;if(Date.now()-SCT<350)SCT=Date.now()},{capture:true,passive:true});
+document.addEventListener('touchmove',e=>{const t=e.touches[0];if(Math.abs(t.clientX-TX0)>8||Math.abs(t.clientY-TY0)>8){TMV=true;SCT=Date.now()}},{capture:true,passive:true});
+document.addEventListener('click',e=>{if(!e.isTrusted)return;if(!e.target.closest('.qnb,[data-qn],.vb,.qstar,.pxi,.pt'))return;if(TMV||Date.now()-SCT<400){TMV=false;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation()}},true);
 document.addEventListener('click',e=>{const u=e.target.closest('[data-k="us"]');if(u){e.stopPropagation();qnLoginOpen();return}const b=e.target.closest('[data-qn]');if(b){const [m,kt]=b.dataset.qn.split('|');qnOpen(m,kt);return}
 const q=e.target.closest('[data-qk]');if(q){e.stopPropagation();qnOpen(qnMc(),q.dataset.qk)}},true);
 let QP=null,QPIN=false;
