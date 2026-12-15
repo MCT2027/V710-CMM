@@ -1262,12 +1262,17 @@ async function qnSend(n){const u=gsUrl();if(!u)return false;try{const r=await fe
 async function qnPull(){const u=gsUrl();if(!u)return;try{const r=await fetch(u+(u.includes('?')?'&':'?')+'action=list'),j=await r.json();if(!j||!j.ok)return;let ch=0;const ids=new Set(NOTES.map(n=>n.id));j.notes.forEach(n=>{if(!ids.has(n.id)){n.sent=true;NOTES.push(n);ch=1}else{const l=NOTES.find(x=>x.id===n.id);if(l&&l.sent===false){l.sent=true;ch=1}}});
 for(const n of NOTES.filter(x=>x.sent===false))await qnSend(n);
 if(ch){qnStore();try{qaRender();qnChart()}catch(e){}}}catch(e){}}
-/* chống chạm nhầm khi đang vuốt/cuộn: bỏ qua click ngay sau khi cuộn hoặc khi ngón tay đã trượt */
-let SCT=0,TX0=0,TY0=0,TMV=false;
+/* chống chạm nhầm khi đang vuốt/cuộn: chỉ nhận cú chạm "sạch" (ngón tay không trượt, trang không cuộn/đổi bố cục quanh lúc chạm) */
+let SCT=0,TX0=0,TY0=0,TMV=false,TT0=0,TLY=0;
+const GUARD='.qnb,[data-qn],[data-qk],[data-sp],.vb,.qstar,.pxi,.pt,.sp';
 document.addEventListener('scroll',()=>{SCT=Date.now()},{capture:true,passive:true});
-document.addEventListener('touchstart',e=>{const t=e.touches[0];TX0=t.clientX;TY0=t.clientY;TMV=false;if(Date.now()-SCT<350)SCT=Date.now()},{capture:true,passive:true});
-document.addEventListener('touchmove',e=>{const t=e.touches[0];if(Math.abs(t.clientX-TX0)>8||Math.abs(t.clientY-TY0)>8){TMV=true;SCT=Date.now()}},{capture:true,passive:true});
-document.addEventListener('click',e=>{if(!e.isTrusted)return;if(!e.target.closest('.qnb,[data-qn],.vb,.qstar,.pxi,.pt'))return;if(TMV||Date.now()-SCT<400){TMV=false;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation()}},true);
+document.addEventListener('touchstart',e=>{const t=e.touches[0];TX0=t.clientX;TY0=t.clientY;TMV=false;TT0=Date.now()},{capture:true,passive:true});
+document.addEventListener('touchmove',e=>{const t=e.touches[0];if(Math.abs(t.clientX-TX0)>6||Math.abs(t.clientY-TY0)>6)TMV=true},{capture:true,passive:true});
+document.addEventListener('touchend',()=>{TLY=Date.now()},{capture:true,passive:true});
+document.addEventListener('click',e=>{if(!e.isTrusted||!e.target.closest)return;if(!e.target.closest(GUARD))return;
+if(Date.now()-TLY>1200)return;/* không phải từ cảm ứng */
+const bad=TMV||SCT>TT0-600||(TLY-TT0)>700;TMV=false;
+if(bad){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation()}},true);
 document.addEventListener('click',e=>{const u=e.target.closest('[data-k="us"]');if(u){e.stopPropagation();qnLoginOpen();return}const b=e.target.closest('[data-qn]');if(b){const [m,kt]=b.dataset.qn.split('|');qnOpen(m,kt);return}
 const q=e.target.closest('[data-qk]');if(q){e.stopPropagation();qnOpen(qnMc(),q.dataset.qk)}},true);
 let QP=null,QPIN=false;
