@@ -1288,9 +1288,11 @@ function qnPopShow(L,x,y,pin,kt){if(!L.length)return;QPE=kt||'';let e=$('qpop');
 e.innerHTML='<div class="qph">★ Nội dung sửa'+(pin?(kt?'<button onclick="qnPopEdit()" aria-label="Sửa" class="qpe">✎ Sửa</button>':'')+'<button onclick="qnPopHide()" aria-label="Đóng">✕</button>':'')+'</div>'+L.slice(0,6).map(n=>qnLine(n,!st.mc)).join('')+(L.length>6?'<div class="qv">… và '+(L.length-6)+' lần sửa khác</div>':'');
 e.className='on';QPIN=!!pin;const w=e.offsetWidth,h=e.offsetHeight,vw=innerWidth,vh=innerHeight;let l=Math.min(Math.max(6,x-w/2),vw-w-6),tp=y+16;if(tp+h>vh-6)tp=Math.max(6,y-h-16);e.style.left=l+'px';e.style.top=tp+'px'}
 function qnBind(chart){const cv=chart.canvas;if(cv._qb)return;cv._qb=1;
-const hit=ev=>{const r=cv.getBoundingClientRect(),x=ev.clientX-r.left,y=ev.clientY-r.top,s=(cv._qc||chart)._qs||[];const RR=matchMedia('(pointer:fine)').matches?24:14,f=(chart._qs||[]).filter(p=>Math.abs(p.x-x)<=RR&&Math.abs(p.y-y)<=RR);return f.length?{L:f.map(p=>p.n),x:ev.clientX,y:ev.clientY}:null};
+const hit=ev=>{const r=cv.getBoundingClientRect(),x=ev.clientX-r.left,y=ev.clientY-r.top,s=(cv._qc||chart)._qs||[];const RR=matchMedia('(pointer:fine)').matches?24:20,f=(chart._qs||[]).filter(p=>Math.abs(p.x-x)<=RR&&Math.abs(p.y-y)<=RR);return f.length?{L:f.map(p=>p.n),x:ev.clientX,y:ev.clientY}:null};
 let hT=0;cv.addEventListener('mousemove',ev=>{const h=hit(ev);cv.style.cursor=h?'pointer':'';clearTimeout(hT);if(h)qnPopShow(h.L,h.x,h.y,false);else if(!QPIN)hT=setTimeout(qnPopHide,350)});
 cv.addEventListener('mouseleave',()=>{clearTimeout(hT);if(!QPIN)hT=setTimeout(qnPopHide,350)});
+let t0=null;cv.addEventListener('touchstart',e=>{const t=e.touches[0];t0=e.touches.length==1?{x:t.clientX,y:t.clientY,t:Date.now(),s:scrollY}:null},{passive:true});
+cv.addEventListener('touchend',e=>{if(!t0)return;const t=e.changedTouches[0],o=t0;t0=null;if(Math.hypot(t.clientX-o.x,t.clientY-o.y)>14||Date.now()-o.t>600||Math.abs(scrollY-o.s)>3)return;const h=hit(t);if(h)qnPopShow(h.L,h.x,h.y,true,cv._qkt)},{passive:true});
 cv.addEventListener('click',ev=>{const h=hit(ev);if(h){ev.stopPropagation();qnPopShow(h.L,h.x,h.y,true,cv._qkt)}})}
 document.addEventListener('mouseover',e=>{const s=e.target.closest&&e.target.closest('.qstar');if(!s||!s.dataset.qs||QPIN)return;const r=s.getBoundingClientRect();qnPopShow(qnFor(st.p,st.mc||null,s.dataset.qs),r.left+r.width/2,r.bottom,false)});
 document.addEventListener('mouseout',e=>{const s=e.target.closest&&e.target.closest('.qstar');if(s&&!QPIN)qnPopHide()});
