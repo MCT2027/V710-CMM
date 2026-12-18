@@ -945,7 +945,7 @@ t=t.replace(/(^|[^A-Z0-9])M(?=\d)/g,'$1');
 const pm=t.match(/(\d{1,2}-\d{1,2})\s*[(（\[]\s*(\d{1,2})\s*[)）\]]/);
 const toks=[...t.matchAll(/(?<![0-9-])(\d{1,2}(?:-\d{1,2})?)(?![0-9])/g)].map(x=>x[1]);
 let mc='';if(known&&known.length)mc=known.filter(x=>toks.some(t=>mkey(t)===mkey(x))).sort((a,b)=>b.length-a.length)[0]||'';
-const found=pm?pm[2]:(mc||toks[0]||'');return {mc:canonicalMc(found),tail,night}}
+const found=pm?pm[1]:(mc||toks[0]||'');return {mc:canonicalMc(found),tail,night}}
 const caT=(ca,t,night)=>{const n=night||/^Đêm/.test(ca);return t=='ST'?(n?'Đêm ST':'ST'):t=='CT'?(n?'Đêm CT':'Ngày CT'):ca};
 function findMc(cands,known){let r={mc:'',tail:'',night:false};cands.forEach(c=>{const x=splitMc(c,known);if(!r.mc&&x.mc)r={...x};else if(r.mc&&!r.tail&&x.tail){r.tail=x.tail;r.night=r.night||x.night}});return r}
 const mn=m=>{const r=splitMc(m);return canonicalMc(r.mc||String(m==null?'':m).trim().replace(/^m\s*(?=\d)/i,''))},sk=s=>s[2]+'|'+JSON.stringify(s[6]),sdate=(a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:(a[8]||0)-(b[8]||0);
