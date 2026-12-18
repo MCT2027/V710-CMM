@@ -911,7 +911,8 @@ const wr=new Map(),tcd=new Set();Object.keys(SPO).forEach(q=>{if(q.indexOf(k+'|@
 P.CH.forEach(c=>{const o=SPO[k+'|'+c.t];ap(c,o);c.s.forEach(j=>{tcd.add(j);ap(P.CD[j],o)});P.G.forEach(g=>{if(g.t===c.t)g.d.forEach(i=>{if(ap(P.dims[i],o))aff.add(i)})})});
 P.dims.forEach((d,i)=>{if(!aff.has(i)&&ap(d,wr.get(d.r)))aff.add(i)});P.CD.forEach((d,j)=>{if(!tcd.has(j))ap(d,wr.get(d.r))});
 if(!aff.size)return;P.S.forEach(s=>{const ng=s[5].filter(i=>!aff.has(i));aff.forEach(i=>{const v=s[6][i],d=P.dims[i];if(v!=null&&d&&(v<d.lo-1e-9||v>d.hi+1e-9))ng.push(i)});ng.sort((a,b)=>a-b);s[5]=ng;s[3]=ng.length?0:1})}
-function fixAll(P){fixCtp(P);if(/PLATE/i.test(P.label||''))P.S.forEach(r=>{r[2]=pcdMc(r[2])});if(oldPk(P)){fixHole(P);fixShrink(P)}fixShift(P);fixKT(P);fixPos(P);fixInfo(P);fixNom(P);fixTight(P);fixHide(P);spApply(P)}
+function fixBadMc(P){if(P!==ALL.P.front)return;const bad=new Set(['5']),x=[];P.S=P.S.filter(r=>{if(bad.has(String(r[2]))&&String(r[0])<='2026-12-18'){x.push(sk(r));return false}return true});if(x.length)P.del=(P.del||[]).concat(x)}
+function fixAll(P){fixBadMc(P);fixCtp(P);if(/PLATE/i.test(P.label||''))P.S.forEach(r=>{r[2]=pcdMc(r[2])});if(oldPk(P)){fixHole(P);fixShrink(P)}fixShift(P);fixKT(P);fixPos(P);fixInfo(P);fixNom(P);fixTight(P);fixHide(P);spApply(P)}
 const KTM=new WeakMap(),ktMap=P=>{let m=KTM.get(P.dims);if(!m){m={};P.dims.forEach(d=>{const k=ktN(d.kt);if(/^KT/i.test(k)&&!(d.r in m))m[d.r]=k});KTM.set(P.dims,m)}return m};
 const KTC=new WeakMap(),ktCnt=P=>{let c=KTC.get(P.dims);if(!c){c={};const M=ktMap(P);P.dims.forEach(d=>{const k=M[d.r];if(k)c[k]=(c[k]||0)+1});KTC.set(P.dims,c)}return c};
 const kOnly=o=>o?(ktMap(DATA)[o.r]||o.n):'',sLbl=o=>{const k=kOnly(o);return o&&k!==o.n&&ktCnt(DATA)[k]>1?k+' · '+String(o.n).replace(/\s*\(dòng \d+\)$/,''):k};
@@ -942,8 +943,8 @@ function splitMc(raw,known){let t=' '+String(raw==null?'':raw).toUpperCase().rep
 t=t.replace(/(^|[^A-Z0-9])L\d+(?=$|[^A-Z0-9])/g,'$1 ');
 const m=t.match(/(^|[^A-Z])(ST|CT)(?=$|[^A-Z])/);if(m){tail=m[2];t=t.replace(m[0],m[1]+' ')}
 t=t.replace(/(^|[^A-Z0-9])M(?=\d)/g,'$1');
-const pm=t.match(/(\d{1,2}-\d{1,2})\s*[(（\[]\s*(\d{1,2})\s*[)）\]]/);
-const toks=[...t.matchAll(/(?<![0-9-])(\d{1,2}(?:-\d{1,2})?)(?![0-9])/g)].map(x=>x[1]);
+const pm=t.match(/(?<![0-9-])(\d{1,2}(?:-\d{1,2})?)\s*[(（\[]\s*(\d{1,2})\s*[)）\]]/);
+t=t.replace(/(^|[^A-Z0-9])(?:V\d{3,}|R\d+(?:\.\d+)?)(?=$|[^A-Z0-9])/g,'$1 ');const toks=[...t.matchAll(/(?<![0-9-])(\d{1,2}(?:-\d{1,2})?)(?![0-9])/g)].map(x=>x[1]);
 let mc='';if(known&&known.length)mc=known.filter(x=>toks.some(t=>mkey(t)===mkey(x))).sort((a,b)=>b.length-a.length)[0]||'';
 const found=pm?pm[1]:(mc||toks[0]||'');return {mc:canonicalMc(found),tail,night}}
 const caT=(ca,t,night)=>{const n=night||/^Đêm/.test(ca);return t=='ST'?(n?'Đêm ST':'ST'):t=='CT'?(n?'Đêm CT':'Ngày CT'):ca};
