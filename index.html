@@ -1114,7 +1114,7 @@ function gset(h){const up=$('upl'),g=$('gen');if(up)g.parentNode.insertBefore(up
 function setGen(){updMs();const mx=Math.max(...Object.values(ALL.P).map(p=>+p.max.replace(/-/g,''))),y=Math.floor(mx/1e4),m=Math.floor(mx/100)%100,d=mx%100,age=Math.floor((Date.now()-new Date(y,m-1,d).getTime())/864e5);
 const ws=age>=2,wn=ws?'<div class="ln w">Đã '+age+' ngày chưa có dữ liệu mới — hỏi người nhập file mới nhất trên Zalo</div>':'',hs='<div class="hs"><i class="dot'+(ws?' wn':'')+'"></i><span>Dữ liệu đến <b>'+dm(DATA.max)+'</b></span></div>';
 if(NC){gset(updShort()+'<div class="ln"><a href="#" id="ncx">Chi tiết ▾</a></div>');return}
-gset(updLine()+'<div class="ln">Dữ liệu từ '+dm(DATA.min)+' · bản dựng '+ALL.gen+' · <a href="#" id="ncc">Thu gọn ▴</a></div>')}
+gset(updLine()+'<div class="ln">Dữ liệu từ '+dm(DATA.min)+' · bản dựng '+ALL.gen+' · mã 18.12-g4 · <a href="#" id="ncc">Thu gọn ▴</a></div>')}
 
 /* ===== Tự lấy dữ liệu từ thư mục chung (Chrome/Edge máy tính) ===== */
 const FSA=!!window.showDirectoryPicker,FS_DAYS=14,FS_DEP=5,OLD=new Set();let FSL=[],FSB=0;const FS_MAX=8,fsEsc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -1213,7 +1213,7 @@ function spRefresh(){for(const k in ALL.P)spApply(ALL.P[k]);XSIG=null;const sv={
 async function spPull(){const u=gsUrl();if(!u)return;try{const j=await(await fetch(u+(u.includes('?')?'&':'?')+'action=specs')).json();if(!j||!j.ok)return;const n={};j.specs.forEach(x=>{n[x.p+'|'+x.g]={lo:x.lo,hi:x.hi,nom:x.nom==null?undefined:x.nom}});
 const id=qnUid();if(id){try{const w=await(await fetch(u+(u.includes('?')?'&':'?')+'action=who&id='+encodeURIComponent(id))).json();if(w&&w.ok){const a=w.adm?'1':'';if((localStorage.getItem('v710_adm')||'')!==a){localStorage.setItem('v710_adm',a);qnChart()}}}catch(e){}}
 if(JSON.stringify(n)!==JSON.stringify(SPO)){SPO=n;try{localStorage.setItem('v710_spo',JSON.stringify(SPO))}catch(e){}spRefresh()}}catch(e){}}
-document.addEventListener('click',e=>{const q=e.target.closest('.sgn');if(q){e.preventDefault();e.stopPropagation();const i=q.parentElement.querySelector('input');if(i){let v=i.value.trim().replace(/^[+\-−]/,'');i.value=q.dataset.s+v;i.dispatchEvent(new Event('input',{bubbles:true}))}return}
+document.addEventListener('click',e=>{const q=e.target.closest('.sgn');if(q){e.preventDefault();e.stopPropagation();const i=q.parentElement.querySelector('input');if(i){let v=i.value.trim().replace(/^[+\-−]/,'');i.value=q.dataset.s+v;i.dispatchEvent(new Event('input',{bubbles:true}));try{i.focus();const L=i.value.length;i.setSelectionRange(L,L)}catch(x){}}return}
 const b=e.target.closest('.sp');if(b){e.stopPropagation();spOpen(b.dataset.sp)}},true);
 function qnChart(){try{qnMain()}catch(e){}document.querySelectorAll('#cg .card, #xg .card, .card').forEach(cd=>{const h=cd.querySelector('h2');if(!h)return;spBtn(h);const kt=ktOf((h.querySelector('span')||h).textContent);if(!kt)return;
 let b=h.querySelector('.qe');if(!b){b=document.createElement('button');b.className='vb qe';b.textContent='✎';b.title='Sửa offset / ghi chú';h.insertBefore(b,h.querySelector('.vb:not(.qe)'))}b.dataset.qk=kt;
@@ -1248,7 +1248,7 @@ el.querySelectorAll('[data-ladd]').forEach(b=>b.onclick=()=>{S_.lmax++;S_.lan=S_
 el.querySelectorAll('[data-gadd]').forEach(b=>b.onclick=()=>{S_.addg=!S_.addg;qnDraw();setTimeout(()=>{try{$('qxg').focus()}catch(e){}},30)});
 if($('qxok')){const add=()=>{const v=$('qxg').value.trim().toUpperCase().replace(/\s+/g,' ');if(!v)return;if(!/^G[\w. ]{1,12}$/.test(v)){qnToast('Mã G không hợp lệ');return}if(!['G54','G55','G56','G57','G58'].includes(v)&&!S_.xg.includes(v))S_.xg.push(v);S_.gs[v]=S_.gs[v]||{};S_.addg=false;qnDraw()};$('qxok').onclick=add;$('qxg').onkeydown=e=>{if(e.key==='Enter')add()}}
 el.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const g=b.dataset.g;if(S_.gs[g])delete S_.gs[g];else S_.gs[g]={};qnDraw()});
-el.querySelectorAll('[data-ax]').forEach(i=>i.oninput=()=>{const [g,k]=i.dataset.ax.split('|');S_.gs[g][k]=i.value.trim().replace(',','.')});
+el.querySelectorAll('[data-ax]').forEach(i=>i.oninput=()=>{const [g,k]=i.dataset.ax.split('|');S_.gs[g][k]=qnNum(i.value)});
 const gb=$('qgsb');if(gb)gb.onclick=()=>{$('qgsw').style.display='block'};
 if(!url)$('qgsw').style.display='block';
 $('qno').oninput=e=>{S_.o=e.target.value};
@@ -1257,29 +1257,34 @@ async function qnLogin(){const S_=QNS,id=(S_.login||'').trim();if(!id){S_.err='N
 const u=gsUrl();let nm='';
 if(u){try{const r=await fetch(u+(u.includes('?')?'&':'?')+'action=who&id='+encodeURIComponent(id)),j=await r.json();if(j&&j.ok){try{localStorage.setItem('v710_adm',j.adm?'1':'');sessionStorage.removeItem('v710_pin')}catch(e){}}if(j&&j.ok&&j.name)nm=j.name;else if(j&&j.ok){S_.err='Mã "'+id+'" không có trong danh sách (tab NhanVien)';qnDraw();return}}catch(e){S_.err='Không kết nối được Sheet — kiểm tra mạng';qnDraw();return}}
 S_.uid=id;S_.name=nm||id;try{localStorage.setItem('v710_uid',S_.uid);localStorage.setItem('v710_uname',S_.name)}catch(e){}S_.err='';if(S_.mode==='login'){QNS=null;qnDraw();qnToast('Xin chào '+S_.name);try{render()}catch(e){}return}qnDraw();try{render()}catch(e){}}
+function qnNum(v){return String(v==null?'':v).replace(/[−–—‑﹣－]/g,'-').replace(/＋/g,'+').replace(/[,،]/g,'.').replace(/\s+/g,'')}
 function qnSaveNote(){const S_=QNS;if(!S_)return;
 const gi=$('qgsi');if(gi&&gi.value.trim()){try{localStorage.setItem('v710_gs',gi.value.trim())}catch(e){}}
 if(!S_.uid){qnToast('Đăng nhập mã nhân viên trước');return}
-const e=Object.keys(S_.gs).sort().map(g=>{const o={g};let any=0;AX.forEach(k=>{const v=S_.gs[g][k];if(v!==undefined&&v!==''&&!isNaN(parseFloat(v))){o[k]=parseFloat(v);any=1}});return any?o:null}).filter(Boolean);
+const bad=[];const e=Object.keys(S_.gs).sort().map(g=>{const o={g};let any=0;AX.forEach(k=>{const v=qnNum(S_.gs[g][k]);if(v!==''&&v!=='-'&&v!=='+'){if(isNaN(Number(v)))bad.push(g+' '+k.toUpperCase()+'='+v);else{o[k]=Number(v);any=1}}});return any?o:null}).filter(Boolean);
+if(bad.length){qnToast('Giá trị chưa đúng: '+bad[0]+' — chỉ nhập số, ví dụ -0.02');return}
 const o=(S_.o||'').trim();if(!e.length&&!o){qnToast('Nhập giá trị G/X/Y/Z/A hoặc nội dung khác');return}
 if(e.length&&!S_.lan){qnToast('Chọn Lần 1 hoặc Lần 2');return}
 const ls=S.filter(s=>s[2]===S_.m).slice(-1)[0],n={id:'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),ts:Date.now(),uid:S_.uid,name:S_.name,p:S_.p,m:S_.m,kt:S_.kt,lan:S_.lan,e,o,d:ls?dm(ls[0])+' '+cs(ls[1]):'',sent:false};
 n.txt=qnTxt(n);NOTES.push(n);qnStore();QNS=null;qnDraw();qaRender();qnChart();
-qnSend(n).then(ok=>qnToast(ok?'Đã lưu & ghi lên Google Sheet':gsUrl()?'Đã lưu trên máy — chưa ghi được lên Sheet, sẽ thử lại':'Đã lưu trên máy (chưa có link Sheet)'))}
-async function qnSend(n){const u=gsUrl();if(!u)return false;try{const r=await fetch(u+(u.includes('?')?'&':'?')+'action=add&d='+encodeURIComponent(JSON.stringify({...n,sent:undefined})));const j=await r.json();if(j&&j.ok){n.sent=true;qnStore();qaRender();qnChart();return true}}catch(e){}return false}
+qnSend(n).then(ok=>qnToast(ok?'Đã lưu & ghi lên Google Sheet':gsUrl()?'Đã lưu trên máy — chưa ghi được lên Sheet ('+(n.err||'lỗi mạng')+'), sẽ tự thử lại':'Đã lưu trên máy (chưa có link Sheet)'))}
+async function qnSend(n){const u=gsUrl();if(!u){n.err='chưa có link Sheet';return false}const url=u+(u.includes('?')?'&':'?')+'action=add&d='+encodeURIComponent(JSON.stringify({...n,sent:undefined,err:undefined}));
+for(let t=0;t<2;t++){try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),15000);const r=await fetch(url,{signal:ac.signal,redirect:'follow',cache:'no-store'});clearTimeout(tm);const j=await r.json();if(j&&j.ok){n.sent=true;n.err='';qnStore();qaRender();qnChart();return true}n.err=(j&&j.err)||'Sheet trả lỗi'}catch(e){n.err=(e&&e.name==='AbortError')?'quá thời gian chờ':'không kết nối được Sheet'}}
+try{await fetch(url,{mode:'no-cors',cache:'no-store'});n.err+=' · đã gửi dự phòng, chờ xác nhận'}catch(e){}return false}
 async function qnPull(){const u=gsUrl();if(!u)return;try{const r=await fetch(u+(u.includes('?')?'&':'?')+'action=list'),j=await r.json();if(!j||!j.ok)return;let ch=0;const ids=new Set(NOTES.map(n=>n.id));j.notes.forEach(n=>{if(!ids.has(n.id)){n.sent=true;NOTES.push(n);ch=1}else{const l=NOTES.find(x=>x.id===n.id);if(l&&l.sent===false){l.sent=true;ch=1}}});
 for(const n of NOTES.filter(x=>x.sent===false))await qnSend(n);
 if(ch){qnStore();try{qaRender();qnChart()}catch(e){}}}catch(e){}}
 /* chống chạm nhầm khi đang vuốt/cuộn: chỉ nhận cú chạm "sạch" (ngón tay không trượt, trang không cuộn/đổi bố cục quanh lúc chạm) */
-let SCT=0,TX0=0,TY0=0,TMV=false,TT0=0,TLY=0;
+let SCT=0,TX0=0,TY0=0,TMV=false,TT0=0,TLY=0,TSY=0,TEL=null,TRT=0;
 const GUARD='.qnb,[data-qn],[data-qk],[data-sp],.vb,.qstar,.pxi,.pt,.sp';
 document.addEventListener('scroll',()=>{SCT=Date.now()},{capture:true,passive:true});
-document.addEventListener('touchstart',e=>{const t=e.touches[0];TX0=t.clientX;TY0=t.clientY;TMV=false;TT0=Date.now()},{capture:true,passive:true});
+document.addEventListener('touchstart',e=>{const t=e.touches[0];TX0=t.clientX;TY0=t.clientY;TMV=e.touches.length>1;TT0=Date.now();TSY=scrollY;TEL=e.target&&e.target.closest?e.target.closest(GUARD):null;TRT=TEL?TEL.getBoundingClientRect().top:0},{capture:true,passive:true});
+document.addEventListener('touchcancel',()=>{TMV=true;TLY=Date.now()},{capture:true,passive:true});
 document.addEventListener('touchmove',e=>{const t=e.touches[0];if(Math.abs(t.clientX-TX0)>6||Math.abs(t.clientY-TY0)>6)TMV=true},{capture:true,passive:true});
 document.addEventListener('touchend',()=>{TLY=Date.now()},{capture:true,passive:true});
-document.addEventListener('click',e=>{if(!e.isTrusted||!e.target.closest)return;if(!e.target.closest(GUARD))return;
+document.addEventListener('click',e=>{if(!e.isTrusted||!e.target.closest)return;if(!e.target.closest(GUARD))return;if(e.button){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();return}
 if(Date.now()-TLY>1200)return;/* không phải từ cảm ứng */
-const bad=TMV||SCT>TT0-600||(TLY-TT0)>700;TMV=false;
+const el=e.target.closest(GUARD);const bad=TMV||SCT>TT0-600||(TLY-TT0)>700||Math.abs(scrollY-TSY)>1||!TEL||el!==TEL||Math.abs(el.getBoundingClientRect().top-TRT)>2;TMV=false;
 if(bad){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation()}},true);
 document.addEventListener('click',e=>{const u=e.target.closest('[data-k="us"]');if(u){e.stopPropagation();qnLoginOpen();return}const b=e.target.closest('[data-qn]');if(b){const [m,kt]=b.dataset.qn.split('|');qnOpen(m,kt);return}
 const q=e.target.closest('[data-qk]');if(q){e.stopPropagation();qnOpen(qnMc(),q.dataset.qk)}},true);
@@ -1289,14 +1294,15 @@ let QPE='';function qnPopEdit(){const k=QPE;qnPopHide();if(k)qnOpen(qnMc(),k)}
 function qnPopShow(L,x,y,pin,kt){if(!L.length)return;QPE=kt||'';let e=$('qpop');if(!e){e=document.createElement('div');e.id='qpop';document.body.appendChild(e)}
 e.innerHTML='<div class="qph">★ Nội dung sửa'+(pin?(kt?'<button onclick="qnPopEdit()" aria-label="Sửa" class="qpe">✎ Sửa</button>':'')+'<button onclick="qnPopHide()" aria-label="Đóng">✕</button>':'')+'</div>'+L.slice(0,6).map(n=>qnLine(n,!st.mc)).join('')+(L.length>6?'<div class="qv">… và '+(L.length-6)+' lần sửa khác</div>':'');
 e.className='on';QPIN=!!pin;const w=e.offsetWidth,h=e.offsetHeight,vw=innerWidth,vh=innerHeight;let l=Math.min(Math.max(6,x-w/2),vw-w-6),tp=y+16;if(tp+h>vh-6)tp=Math.max(6,y-h-16);e.style.left=l+'px';e.style.top=tp+'px'}
+function qnSyn(ev){return (ev.movementX===0&&ev.movementY===0)||Date.now()-SCT<450}
 function qnBind(chart){const cv=chart.canvas;if(cv._qb)return;cv._qb=1;
 const hit=ev=>{const r=cv.getBoundingClientRect(),x=ev.clientX-r.left,y=ev.clientY-r.top,s=(cv._qc||chart)._qs||[];const RR=matchMedia('(pointer:fine)').matches?24:20,f=(chart._qs||[]).filter(p=>Math.abs(p.x-x)<=RR&&Math.abs(p.y-y)<=RR);return f.length?{L:f.map(p=>p.n),x:ev.clientX,y:ev.clientY}:null};
-let hT=0;cv.addEventListener('mousemove',ev=>{const h=hit(ev);cv.style.cursor=h?'pointer':'';clearTimeout(hT);if(h)qnPopShow(h.L,h.x,h.y,false);else if(!QPIN)hT=setTimeout(qnPopHide,350)});
+let hT=0;cv.addEventListener('mousemove',ev=>{if(qnSyn(ev))return;const h=hit(ev);cv.style.cursor=h?'pointer':'';clearTimeout(hT);if(h)qnPopShow(h.L,h.x,h.y,false);else if(!QPIN)hT=setTimeout(qnPopHide,350)});
 cv.addEventListener('mouseleave',()=>{clearTimeout(hT);if(!QPIN)hT=setTimeout(qnPopHide,350)});
 let t0=null;cv.addEventListener('touchstart',e=>{const t=e.touches[0];t0=e.touches.length==1?{x:t.clientX,y:t.clientY,t:Date.now(),s:scrollY}:null},{passive:true});
 cv.addEventListener('touchend',e=>{if(!t0)return;const t=e.changedTouches[0],o=t0;t0=null;if(Math.hypot(t.clientX-o.x,t.clientY-o.y)>14||Date.now()-o.t>600||Math.abs(scrollY-o.s)>3)return;const h=hit(t);if(h)qnPopShow(h.L,h.x,h.y,true,cv._qkt)},{passive:true});
 cv.addEventListener('click',ev=>{const h=hit(ev);if(h){ev.stopPropagation();qnPopShow(h.L,h.x,h.y,true,cv._qkt)}})}
-document.addEventListener('mouseover',e=>{const s=e.target.closest&&e.target.closest('.qstar');if(!s||!s.dataset.qs||QPIN)return;const r=s.getBoundingClientRect();qnPopShow(qnFor(st.p,st.mc||null,s.dataset.qs),r.left+r.width/2,r.bottom,false)});
+document.addEventListener('mouseover',e=>{const s=e.target.closest&&e.target.closest('.qstar');if(!s||!s.dataset.qs||QPIN||qnSyn(e))return;const r=s.getBoundingClientRect();qnPopShow(qnFor(st.p,st.mc||null,s.dataset.qs),r.left+r.width/2,r.bottom,false)});
 document.addEventListener('mouseout',e=>{const s=e.target.closest&&e.target.closest('.qstar');if(s&&!QPIN)qnPopHide()});
 document.addEventListener('click',e=>{const s=e.target.closest&&e.target.closest('.qstar');if(s&&s.dataset.qs){e.stopPropagation();const r=s.getBoundingClientRect();qnPopShow(qnFor(st.p,st.mc||null,s.dataset.qs),r.left+r.width/2,r.bottom,true,s.dataset.qs);return}if(QPIN&&!e.target.closest('#qpop'))qnPopHide()});
 function qnStarX(ch,sx,idx,dt,sh){try{const lb=ch.data.labels||[],d0=(ch.data.datasets[0]||{}).data||[];let xs=[];lb.forEach((l,j)=>{if(l===dt&&d0[j]&&d0[j].x!=null)xs.push(+d0[j].x)});xs.sort((a,b)=>a-b);if(xs.length>1){const h=Math.floor(xs.length/2);xs=sh==='Đ'?xs.slice(h):sh==='N'?xs.slice(0,xs.length-h):xs}if(xs.length)return sx.getPixelForValue(xs.reduce((a,b)=>a+b,0)/xs.length)}catch(e){}return sx.getPixelForValue(idx)}
