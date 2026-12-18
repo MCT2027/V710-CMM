@@ -292,6 +292,7 @@ em.cpk{font-style:normal;font-size:10px;font-weight:600;margin:0 auto 0 8px;opac
 .fb>.fr.fl>.fg:nth-child(2) .bt button{flex:none}
 .fb>.fr.fl>.fg>span{width:auto;font-size:13px;font-weight:600;color:var(--tx);margin-right:2px}
 .fb>.lgi{font-size:12.5px}
+.lgd{display:none;font-size:11.5px;margin-top:6px;line-height:1.4;white-space:nowrap}@media(min-width:760px){.fb>.lgi{display:none!important}.lgd{display:block}}
 }
 @media(min-width:760px) and (max-width:1359px){
 .hd3{grid-template-columns:minmax(0,1fr) minmax(190px,300px)}
@@ -598,7 +599,7 @@ return h+'</tbody></table>'}
 /* v15: vẽ thêm biểu đồ cho nhóm kích thước chưa có biểu đồ (bỏ kích thước không có spec); sắp xếp theo mức ổn định */
 const COL2=['#0f9d9a','#c2410c','#7c3aed','#be185d','#4d7c0f','#0369a1','#a16207','#9333ea','#475569','#b91c1c'];
 let XC=[],XSIG='',XEXP={3:false,4:false};
-const _bar0=bar;bar=function(){_bar0();$('fb').insertAdjacentHTML('beforeend','<div class="lgi"><span class="ng">■ Đỏ: vượt spec</span>&nbsp;·&nbsp;<span class="wnc">■ Vàng: gần cận (20% dung sai)</span></div>')};
+const _bar0=bar;bar=function(){_bar0();if(!$('lgd')&&$('hday'))$('hday').insertAdjacentHTML('afterend','<div id="lgd" class="lgd"><span class="ng">■ Đỏ: vượt spec</span>&nbsp;·&nbsp;<span class="wnc">■ Vàng: gần cận (20%)</span></div>');$('fb').insertAdjacentHTML('beforeend','<div class="lgi"><span class="ng">■ Đỏ: vượt spec</span>&nbsp;·&nbsp;<span class="wnc">■ Vàng: gần cận (20% dung sai)</span></div>')};
 function xbuild(P){
 const cov=new Set();P.CH.forEach(c=>c.s.forEach(p=>{const d=P.CD[p];if(d)cov.add(d.r)}));
 (P.d8||[]).forEach(p=>{const d=P.CD[p];if(d)cov.add(d.r)});
