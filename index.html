@@ -233,7 +233,7 @@ main{padding:2px 6px 8px}
 
 /* v14: dòng thông báo lượt nhập cuối: máy NG đỏ, máy OK xanh */
 .upl{display:none;align-items:center;gap:8px;margin:-4px 0 8px;padding:5px 10px;background:var(--card);border:1px solid var(--bd);border-radius:10px;font-size:12px;color:var(--mu)}
-.upl.on{display:flex}
+.upl.on{display:flex}.upl.on.mini,.hd3 .u .upl.on.mini{display:none!important}
 .upl .ul{flex:none;white-space:nowrap}.upl .ul b{color:var(--tx)}
 .upl .ms{display:flex;gap:5px;overflow-x:auto;white-space:nowrap;min-width:0;scrollbar-width:none}.upl .ms::-webkit-scrollbar{display:none}
 .upl .ms b{flex:none;padding:0 7px;border-radius:10px;border:1px solid currentColor;font-size:11.5px;line-height:1.55;font-weight:700}
@@ -662,6 +662,7 @@ main>#sm,main>#al{margin-bottom:6px!important}
 #cg>.card,main>#dc{margin-bottom:6px!important}
 #dc .sub{font-size:12.5px!important}
 }
+@media(min-width:1400px){.hd3 .u .upl,.hd3 .u .upl.on{flex-wrap:nowrap!important;align-items:center!important;gap:6px!important;margin:0!important;font-size:12px!important}.hd3 .u .upl .ul{flex:none;padding:0!important;white-space:nowrap}.hd3 .u .upl .ms{flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden;gap:3px!important;scrollbar-width:none;min-width:0}.hd3 .u .upl .ms::-webkit-scrollbar{display:none}.hd3 .u .upl .ms b{font-size:11px!important;padding:0 6px!important;line-height:1.5}.hd3 .u{padding-top:6px!important;padding-bottom:6px!important;gap:1px!important}}
 </style>
 </head>
 <body class="fsc">
@@ -1267,6 +1268,7 @@ const cn={},lt={};P.S.forEach(s=>{cn[s[2]]=(cn[s[2]]||0)+1;lt[s[2]]=s});const ID
 const ms=Object.keys(m).sort((a,b)=>a.localeCompare(b,0,{numeric:true})),ng=ms.filter(x=>!m[x]),ok=ms.length-ng.length,on=k==st.p;
 return '<div class="pr'+(on?' on':'')+'" data-p="'+k+'" role="button" tabindex="0" aria-pressed="'+on+'" title="Xem '+lb+'"><span class="pn'+(lb.length>8?' pnl':'')+'">'+lb+'<small>'+(ms.length?ms.length+' máy':'—')+'</small></span>'+
 (ms.length?'<span class="pbar" aria-hidden="true">'+(ok?'<i class="o" style="flex:'+ok+'"></i>':'')+(ng.length?'<i class="n" style="flex:'+ng.length+'"></i>':'')+'</span><span class="ct"><b class="ok">'+ok+'</b>OK<b'+(ng.length?' class="ng"':'')+'>'+ng.length+'</b>NG</span>'+(ng.length||idl?'<span class="tg">'+(ng.length?'Máy NG ':'')+ng.map(x=>'<em data-m="'+x+'" role="button" tabindex="0" class="'+(on&&st.mc==x?'sel':'')+'" title="Bấm để xem máy '+x+' · NG từ mẫu '+dm(lt[x][0])+' '+cs(lt[x][1])+' — chưa đo lại OK">'+x+'</em>').join('')+idl+'</span>':''):'<span class="no">'+(mk.length?'Không có máy hoạt động':'Không có dữ liệu')+'</span>')+'</div>'}).join('')}
+(function(){let m=false;const f=()=>{const u=document.getElementById('upl');if(!u)return;const y=window.scrollY||document.documentElement.scrollTop;if(!m&&y>90){m=true;u.classList.add('mini')}else if(m&&y<12){m=false;u.classList.remove('mini')}};addEventListener('scroll',f,{passive:true})})();
 function updMs(){const el=$('upl');if(!el)return;const a=uaGet(),L=a[0];if(!L){el.classList.remove('on');return}
 const nm=uaNg(L,a[1]?a[1].t:0),ks=Object.keys(L.mc).sort((x,y)=>(nm[y]?1:0)-(nm[x]?1:0)||x.localeCompare(y,0,{numeric:true})),sh=x=>x.replace(' máy ',' ');
 el.innerHTML='<span class="ul" title="Lần nhập '+uaTm(L.t)+'">Máy vừa nhập:</span>'+(ks.length?'<span class="ms">'+ks.map(k=>'<b class="'+(nm[k]?'ng':'ok')+'" data-pm="'+k+'" role="button" tabindex="0" style="cursor:pointer" title="Bấm để xem máy này">'+sh(k)+'</b>').join('')+'</span>':'<span>không có mẫu mới</span>');el.classList.add('on')}
@@ -1274,7 +1276,7 @@ function gset(h){const up=$('upl'),g=$('gen');if(up)g.parentNode.insertBefore(up
 function setGen(){updMs();const mx=Math.max(...Object.values(ALL.P).map(p=>+p.max.replace(/-/g,''))),y=Math.floor(mx/1e4),m=Math.floor(mx/100)%100,d=mx%100,age=Math.floor((Date.now()-new Date(y,m-1,d).getTime())/864e5);
 const ws=age>=2,wn=ws?'<div class="ln w">Đã '+age+' ngày chưa có dữ liệu mới — hỏi người nhập file mới nhất trên Zalo</div>':'',hs='<div class="hs"><i class="dot'+(ws?' wn':'')+'"></i><span>Dữ liệu đến <b>'+dm(DATA.max)+'</b></span></div>';
 if(NC){gset(updShort()+'<div class="ln"><a href="#" id="ncx">Chi tiết ▾</a></div>');return}
-gset(updLine()+'<div class="ln">Dữ liệu từ '+dm(DATA.min)+' · bản dựng '+ALL.gen+' · mã 19.12-g43 · <a href="#" id="ncc">Thu gọn ▴</a></div>')}
+gset(updLine()+'<div class="ln">Dữ liệu từ '+dm(DATA.min)+' · bản dựng '+ALL.gen+' · mã 19.12-g45 · <a href="#" id="ncc">Thu gọn ▴</a></div>')}
 
 /* ===== Tự lấy dữ liệu từ thư mục chung (Chrome/Edge máy tính) ===== */
 const FSA=!!window.showDirectoryPicker,FS_DAYS=14,FS_DEP=5,OLD=new Set();let FSL=[],FSB=0;const FS_MAX=8,fsEsc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
