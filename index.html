@@ -663,6 +663,7 @@ main>#sm,main>#al{margin-bottom:6px!important}
 #dc .sub{font-size:12.5px!important}
 }
 @media(min-width:1400px){.hd3 .u .upl,.hd3 .u .upl.on{flex-wrap:nowrap!important;align-items:center!important;gap:6px!important;margin:0!important;font-size:12px!important}.hd3 .u .upl .ul{flex:none;padding:0!important;white-space:nowrap}.hd3 .u .upl .ms{flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden;gap:3px!important;scrollbar-width:none;min-width:0}.hd3 .u .upl .ms::-webkit-scrollbar{display:none}.hd3 .u .upl .ms b{font-size:11px!important;padding:0 6px!important;line-height:1.5}.hd3 .u{padding-top:6px!important;padding-bottom:6px!important;gap:1px!important}}
+#dc .g2>.wide:has(#trend_t){grid-column:auto!important}#dc .g2:has(#trend_t:not([style*=none])){grid-template-columns:minmax(0,.3fr) minmax(0,1.7fr)!important}#dc #trend_t{height:auto!important;max-height:none!important;overflow-x:auto}#dc #trend_t table{font-size:10px;width:100%}#dc #trend_t th,#dc #trend_t td{padding:3px 1px!important;line-height:1.25}#dc #trend_t .s1{min-width:0!important;padding-right:6px!important}
 </style>
 </head>
 <body class="fsc">
@@ -1276,7 +1277,7 @@ function gset(h){const up=$('upl'),g=$('gen');if(up)g.parentNode.insertBefore(up
 function setGen(){updMs();const mx=Math.max(...Object.values(ALL.P).map(p=>+p.max.replace(/-/g,''))),y=Math.floor(mx/1e4),m=Math.floor(mx/100)%100,d=mx%100,age=Math.floor((Date.now()-new Date(y,m-1,d).getTime())/864e5);
 const ws=age>=2,wn=ws?'<div class="ln w">Đã '+age+' ngày chưa có dữ liệu mới — hỏi người nhập file mới nhất trên Zalo</div>':'',hs='<div class="hs"><i class="dot'+(ws?' wn':'')+'"></i><span>Dữ liệu đến <b>'+dm(DATA.max)+'</b></span></div>';
 if(NC){gset(updShort()+'<div class="ln"><a href="#" id="ncx">Chi tiết ▾</a></div>');return}
-gset(updLine()+'<div class="ln">Dữ liệu từ '+dm(DATA.min)+' · bản dựng '+ALL.gen+' · mã 19.12-g45 · <a href="#" id="ncc">Thu gọn ▴</a></div>')}
+gset(updLine()+'<div class="ln">Dữ liệu từ '+dm(DATA.min)+' · bản dựng '+ALL.gen+' · mã 19.12-g46 · <a href="#" id="ncc">Thu gọn ▴</a></div>')}
 
 /* ===== Tự lấy dữ liệu từ thư mục chung (Chrome/Edge máy tính) ===== */
 const FSA=!!window.showDirectoryPicker,FS_DAYS=14,FS_DEP=5,OLD=new Set();let FSL=[],FSB=0;const FS_MAX=8,fsEsc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
