@@ -1277,7 +1277,7 @@ function gset(h){const up=$('upl'),g=$('gen');if(up)g.parentNode.insertBefore(up
 function setGen(){updMs();const mx=Math.max(...Object.values(ALL.P).map(p=>+p.max.replace(/-/g,''))),y=Math.floor(mx/1e4),m=Math.floor(mx/100)%100,d=mx%100,age=Math.floor((Date.now()-new Date(y,m-1,d).getTime())/864e5);
 const ws=age>=2,wn=ws?'<div class="ln w">Đã '+age+' ngày chưa có dữ liệu mới — hỏi người nhập file mới nhất trên Zalo</div>':'',hs='<div class="hs"><i class="dot'+(ws?' wn':'')+'"></i><span>Dữ liệu đến <b>'+dm(DATA.max)+'</b></span></div>';
 if(NC){gset(updShort()+'<div class="ln"><a href="#" id="ncx">Chi tiết ▾</a></div>');return}
-gset(updLine()+'<div class="ln">Dữ liệu từ '+dm(DATA.min)+' · bản dựng '+ALL.gen+' · mã 19.12-g50 · <a href="#" id="ncc">Thu gọn ▴</a></div>')}
+gset(updLine()+'<div class="ln">Dữ liệu từ '+dm(DATA.min)+' · bản dựng '+ALL.gen+' · mã 19.12-g51 · <a href="#" id="ncc">Thu gọn ▴</a></div>')}
 
 /* ===== Tự lấy dữ liệu từ thư mục chung (Chrome/Edge máy tính) ===== */
 const FSA=!!window.showDirectoryPicker,FS_DAYS=14,FS_DEP=5,OLD=new Set();let FSL=[],FSB=0;const FS_MAX=8,fsEsc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -1421,6 +1421,9 @@ const u=gsUrl();let nm='';
 if(u){try{const r=await fetch(u+(u.includes('?')?'&':'?')+'action=who&id='+encodeURIComponent(id)),j=await r.json();if(j&&j.ok){try{localStorage.setItem('v710_adm',j.adm?'1':'');sessionStorage.removeItem('v710_pin')}catch(e){}}if(j&&j.ok&&j.name)nm=j.name;else if(j&&j.ok){S_.err='Mã "'+id+'" không có trong danh sách (tab NhanVien)';qnDraw();return}}catch(e){S_.err='Không kết nối được Sheet — kiểm tra mạng';qnDraw();return}}
 S_.uid=id;S_.name=nm||id;try{localStorage.setItem('v710_uid',S_.uid);localStorage.setItem('v710_uname',S_.name)}catch(e){}S_.err='';if(S_.mode==='login'){QNS=null;qnDraw();qnToast('Xin chào '+S_.name);try{render()}catch(e){}return}qnDraw();try{render()}catch(e){}}
 function qnNum(v){return String(v==null?'':v).replace(/[−–—‑﹣－]/g,'-').replace(/＋/g,'+').replace(/[,،]/g,'.').replace(/\s+/g,'')}
+function qnMeas(kt,ls){try{const D=DATA.dims,ix=[];D.forEach((o,i)=>{const k=String(kOnly(o));if(k===kt||k.split('.')[0]===kt)ix.push(i)});if(!ix.length)return{kd:'',mv:''};
+const nm=x=>String(x.n).replace(/\s*\(dòng \d+\)$/,''),names=[...new Set(ix.map(i=>nm(D[i])))],o=D[ix[0]],kd=kt+' · '+names.slice(0,4).join(', ')+(names.length>4?' …':'')+' · '+o.nom+' ('+o.lo+' … '+o.hi+')';
+let mv='';if(ls&&ls[6]){let b=null;ix.forEach(i=>{const v=ls[6][i];if(v==null||isNaN(v))return;const d=v-D[i].nom;if(!b||Math.abs(d)>Math.abs(b.d))b={i,v,d}});if(b)mv=(ix.length>1?kOnly(D[b.i])+': ':'')+b.v.toFixed(4)+' (lệch '+(b.d>=0?'+':'')+b.d.toFixed(4)+')'}return{kd,mv}}catch(e){return{kd:'',mv:''}}}
 function qnSaveNote(){const S_=QNS;if(!S_)return;
 const gi=$('qgsi');if(gi&&gi.value.trim()){try{localStorage.setItem('v710_gs',gi.value.trim())}catch(e){}}
 if(!S_.uid){qnToast('Đăng nhập mã nhân viên trước');return}
@@ -1428,7 +1431,7 @@ const bad=[];const e=Object.keys(S_.gs).sort().map(g=>{const o={g};let any=0;AX.
 if(bad.length){qnToast('Giá trị chưa đúng: '+bad[0]+' — chỉ nhập số, ví dụ -0.02');return}
 const o=(S_.o||'').trim();if(!e.length&&!o){qnToast('Nhập giá trị G/X/Y/Z/A hoặc nội dung khác');return}
 if(e.length&&!S_.lan){qnToast('Chọn Lần 1 hoặc Lần 2');return}
-const ls=S.filter(s=>s[2]===S_.m).slice(-1)[0],n={id:'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),ts:Date.now(),uid:S_.uid,name:S_.name,p:S_.p,m:S_.m,kt:S_.kt,lan:S_.lan,e,o,d:ls?dm(ls[0])+' '+cs(ls[1]):'',sent:false};
+const ls=S.filter(s=>s[2]===S_.m).slice(-1)[0],n={id:'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),ts:Date.now(),uid:S_.uid,name:S_.name,p:S_.p,m:S_.m,kt:S_.kt,lan:S_.lan,e,o,d:ls?dm(ls[0])+' '+cs(ls[1]):'',sent:false};Object.assign(n,qnMeas(S_.kt,ls));
 n.txt=qnTxt(n);NOTES.push(n);qnStore();QNS=null;qnDraw();qaRender();qnChart();
 qnSend(n).then(ok=>qnToast(ok?'Đã lưu & ghi lên Google Sheet':gsUrl()?'Đã lưu trên máy — chưa ghi được lên Sheet ('+(n.err||'lỗi mạng')+'), sẽ tự thử lại':'Đã lưu trên máy (chưa có link Sheet)'))}
 async function qnSend(n){const u=gsUrl();if(!u){n.err='chưa có link Sheet';return false}const url=u+(u.includes('?')?'&':'?')+'action=add&d='+encodeURIComponent(JSON.stringify({...n,sent:undefined,err:undefined}));
