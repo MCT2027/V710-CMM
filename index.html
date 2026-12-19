@@ -1114,7 +1114,7 @@ function gset(h){const up=$('upl'),g=$('gen');if(up)g.parentNode.insertBefore(up
 function setGen(){updMs();const mx=Math.max(...Object.values(ALL.P).map(p=>+p.max.replace(/-/g,''))),y=Math.floor(mx/1e4),m=Math.floor(mx/100)%100,d=mx%100,age=Math.floor((Date.now()-new Date(y,m-1,d).getTime())/864e5);
 const ws=age>=2,wn=ws?'<div class="ln w">Đã '+age+' ngày chưa có dữ liệu mới — hỏi người nhập file mới nhất trên Zalo</div>':'',hs='<div class="hs"><i class="dot'+(ws?' wn':'')+'"></i><span>Dữ liệu đến <b>'+dm(DATA.max)+'</b></span></div>';
 if(NC){gset(updShort()+'<div class="ln"><a href="#" id="ncx">Chi tiết ▾</a></div>');return}
-gset(updLine()+'<div class="ln">Dữ liệu từ '+dm(DATA.min)+' · bản dựng '+ALL.gen+' · mã 18.12-g4 · <a href="#" id="ncc">Thu gọn ▴</a></div>')}
+gset(updLine()+'<div class="ln">Dữ liệu từ '+dm(DATA.min)+' · bản dựng '+ALL.gen+' · mã 19.12-g5 · <a href="#" id="ncc">Thu gọn ▴</a></div>')}
 
 /* ===== Tự lấy dữ liệu từ thư mục chung (Chrome/Edge máy tính) ===== */
 const FSA=!!window.showDirectoryPicker,FS_DAYS=14,FS_DEP=5,OLD=new Set();let FSL=[],FSB=0;const FS_MAX=8,fsEsc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -1150,7 +1150,7 @@ async function fsInit(){if(!FSA){$('fsw').style.display='';$('fsb').textContent=
 $('fsb').onclick=async()=>{if(!FSA){$('ufd').click();return}try{const h=await showDirectoryPicker({id:FSL.length?'v710_'+FSL.length:'v710',mode:'read'});for(const x of FSL){try{if(await x.isSameEntry(h)){$('fsn').textContent='Thư mục “'+h.name+'” đã được thêm rồi.';return}}catch(e){}}FSL.push(h);idb('set','dirs',FSL).catch(()=>{});fsUi();fsScan(1);fsTimer()}catch(e){if(e.name=='AbortError')return;$('up').open=true;$('fsn').innerHTML='✗ Không chọn được thư mục ('+fsEsc((e.name||'lỗi')+': '+(e.message||''))+'). Hãy mở báo cáo bằng Chrome/Edge trực tiếp trên máy tính (không mở trong khung xem trước hay ứng dụng khác) và chọn thư mục con như V710, không chọn Desktop/Documents/Downloads/ổ đĩa gốc. Hoặc <a href="#" id="fsd2">nạp thư mục 1 lần</a> (không tự quét lại).';$('fsd2').onclick=ev=>{ev.preventDefault();$('ufd').click()}}};
 $('fsr').onclick=()=>fsScan(1);$('fsall').onclick=()=>{$('fst').scrollIntoView&&0;fsScan(1,1)};$('fsbell').onclick=()=>{try{Notification.requestPermission().then(fsUi)}catch(e){}};$('fsx').onclick=async()=>{FSL=[];try{await idb('del','dir')}catch(e){}try{await idb('del','dirs')}catch(e){}$('fst').textContent='';fsUi();$('fsn').textContent='Đã bỏ kết nối thư mục.'};
 $('fsn').onclick=async e=>{const a=e.target.closest('a[data-fx]');if(!a)return;e.preventDefault();FSL.splice(+a.dataset.fx,1);try{await idb('set','dirs',FSL);await idb('del','dir')}catch(x){}$('fst').textContent='';fsUi();if(!FSL.length)$('fsn').textContent='Đã bỏ kết nối thư mục.'};
-let FTM=0;window.fsTimer=()=>{if(!FTM)FTM=setInterval(()=>{if(!document.hidden)fsScan(0)},3e5)};fsUi();
+let FTM=0;window.fsTimer=()=>{if(!FTM)FTM=setInterval(()=>{if(!document.hidden)fsScan(0)},6e5)};fsUi();
 try{FSL=await idb('get','dirs')||[];if(!FSL.length){const o=await idb('get','dir');if(o)FSL=[o]}}catch(e){FSL=[]}
 fsUi();if(FSL.length){fsScan(0);fsTimer()}}
 /* máy mặc định khi chuyển Rear/Front: máy có mẫu mới nhất (bỏ máy đã ngưng); không có thì dùng máy mặc định cũ */
