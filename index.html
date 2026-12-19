@@ -249,7 +249,7 @@ main{padding:2px 6px 8px}
 button.tc{cursor:pointer}button.tc:hover{filter:brightness(.95)}
 .tbar .sub{margin-left:auto;font-size:11px}
 .card.t2{box-shadow:inset 5px 0 0 #8b5cf6}.card.t3{box-shadow:inset 5px 0 0 var(--ok)}.card.t4{box-shadow:inset 5px 0 0 var(--mu)}
-#cg.xcol3 .card.t3{display:none}#cg.xcol4 .card.t4:not(.ns){display:none}
+#cg.xcol3 .card.t3:not(.xshow){display:none}#cg.xcol4 .card.t4:not(.ns):not(.xshow){display:none}
 em.cpk{font-style:normal;font-size:10px;font-weight:600;margin:0 auto 0 8px;opacity:.85;white-space:nowrap}
 .card.nw{background:color-mix(in srgb,var(--ac) 7%,var(--card));border:1.5px dashed color-mix(in srgb,var(--ac) 60%,var(--bd))}
 .card.nw.warn{border:2px solid var(--ng)}.card.nw.wn{border:2px solid var(--wn)}
@@ -798,7 +798,9 @@ const LD=VL.length>1?'mẫu mới nhất của '+VL.length+' máy':VL.length?'m�
 const NM=['NG','Cảnh báo','Kém ổn định','Ổn định','Rất ổn định'],vis=x=>x.t<3||XEXP[x.t]||x.c.ns;
 $('cg').classList.toggle('xcol3',!XEXP[3]);$('cg').classList.toggle('xcol4',!XEXP[4]);
 $('tbar').innerHTML=[0,1,2].map(t=>`<span class="tc" data-t="${t}"><i></i>${NM[t]} <b>${N[t]}</b></span>`).join('')+[3,4].filter(t=>N[t]).map(t=>`<button class="tc tgl" data-t="${t}" title="${t==3?'Cpk 1.33–1.67':'Cpk ≥ 1.67 hoặc kích thước vật liệu'}"><i></i>${XEXP[t]?'▾':'▸'} ${NM[t]} <b>${N[t]}</b> · ${XEXP[t]?'thu gọn':'mở rộng'}</button>`).join('')+`<span class="sub xnote">Xếp theo mức từ NG đến ổn định · Cpk &lt;1.33 kém · nét đứt + MỚI = biểu đồ vẽ thêm · cảnh báo theo ${LD}</span>`;
-const sorted=[0,1,2,3,4].flatMap(t=>it.filter(x=>x.t==t).sort((a,b)=>a.sc-b.sc)),V2=sorted.filter(vis),Hd=sorted.filter(x=>!vis(x));
+const sorted=[0,1,2,3,4].flatMap(t=>it.filter(x=>x.t==t).sort((a,b)=>a.sc-b.sc));it.forEach(x=>x.el.classList.remove('xshow'));
+if(window.innerWidth>=1400){let u=sorted.filter(vis).reduce((a,x)=>a+(x.el.classList.contains('big')?2:1),0);for(const x of sorted){if(u>=9)break;if(!vis(x)){x.el.classList.add('xshow');u+=x.el.classList.contains('big')?2:1}}}
+const vis2=x=>vis(x)||x.el.classList.contains('xshow'),V2=sorted.filter(vis2),Hd=sorted.filter(x=>!vis2(x));
 let k=1;xpack(V2).concat(Hd).forEach(x=>{x.el.style.order=k++;x.el.classList.remove('t0','t1','t2','t3','t4');x.el.classList.add('t'+x.t);x.el.classList.toggle('ns',!!x.c.ns);const h2=x.el.querySelector('h2');let b=h2.querySelector('em.cpk');if(!b){b=document.createElement('em');b.className='cpk';h2.insertBefore(b,h2.querySelector('.vb'))}b.textContent=x.sc>=99?'':'Cpk '+(x.sc>=9?'≥9':x.sc.toFixed(2))})}
 function xdraw(V,VL){
 xsync();
@@ -1272,7 +1274,7 @@ function gset(h){const up=$('upl'),g=$('gen');if(up)g.parentNode.insertBefore(up
 function setGen(){updMs();const mx=Math.max(...Object.values(ALL.P).map(p=>+p.max.replace(/-/g,''))),y=Math.floor(mx/1e4),m=Math.floor(mx/100)%100,d=mx%100,age=Math.floor((Date.now()-new Date(y,m-1,d).getTime())/864e5);
 const ws=age>=2,wn=ws?'<div class="ln w">Đã '+age+' ngày chưa có dữ liệu mới — hỏi người nhập file mới nhất trên Zalo</div>':'',hs='<div class="hs"><i class="dot'+(ws?' wn':'')+'"></i><span>Dữ liệu đến <b>'+dm(DATA.max)+'</b></span></div>';
 if(NC){gset(updShort()+'<div class="ln"><a href="#" id="ncx">Chi tiết ▾</a></div>');return}
-gset(updLine()+'<div class="ln">Dữ liệu từ '+dm(DATA.min)+' · bản dựng '+ALL.gen+' · mã 19.12-g42 · <a href="#" id="ncc">Thu gọn ▴</a></div>')}
+gset(updLine()+'<div class="ln">Dữ liệu từ '+dm(DATA.min)+' · bản dựng '+ALL.gen+' · mã 19.12-g43 · <a href="#" id="ncc">Thu gọn ▴</a></div>')}
 
 /* ===== Tự lấy dữ liệu từ thư mục chung (Chrome/Edge máy tính) ===== */
 const FSA=!!window.showDirectoryPicker,FS_DAYS=14,FS_DEP=5,OLD=new Set();let FSL=[],FSB=0;const FS_MAX=8,fsEsc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
