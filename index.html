@@ -1277,7 +1277,7 @@ function gset(h){const up=$('upl'),g=$('gen');if(up)g.parentNode.insertBefore(up
 function setGen(){updMs();const mx=Math.max(...Object.values(ALL.P).map(p=>+p.max.replace(/-/g,''))),y=Math.floor(mx/1e4),m=Math.floor(mx/100)%100,d=mx%100,age=Math.floor((Date.now()-new Date(y,m-1,d).getTime())/864e5);
 const ws=age>=2,wn=ws?'<div class="ln w">Đã '+age+' ngày chưa có dữ liệu mới — hỏi người nhập file mới nhất trên Zalo</div>':'',hs='<div class="hs"><i class="dot'+(ws?' wn':'')+'"></i><span>Dữ liệu đến <b>'+dm(DATA.max)+'</b></span></div>';
 if(NC){gset(updShort()+'<div class="ln"><a href="#" id="ncx">Chi tiết ▾</a></div>');return}
-gset(updLine()+'<div class="ln">Dữ liệu từ '+dm(DATA.min)+' · bản dựng '+ALL.gen+' · mã 19.12-g52 · <a href="#" id="ncc">Thu gọn ▴</a></div>')}
+gset(updLine()+'<div class="ln">Dữ liệu từ '+dm(DATA.min)+' · bản dựng '+ALL.gen+' · mã 20.12-g54 · <a href="#" id="ncc">Thu gọn ▴</a></div>')}
 
 /* ===== Tự lấy dữ liệu từ thư mục chung (Chrome/Edge máy tính) ===== */
 const FSA=!!window.showDirectoryPicker,FS_DAYS=14,FS_DEP=5,OLD=new Set();let FSL=[],FSB=0;const FS_MAX=8,fsEsc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -1338,7 +1338,7 @@ const qnSg=v=>{const n=parseFloat(v);if(isNaN(n))return String(v);return (n>0?'+
 const qnTxt=n=>(n.lan?`Lần ${n.lan}`:'')+((n.e||[]).length?(n.lan?' · ':'')+(n.e||[]).map(e=>e.g+' '+AX.filter(k=>e[k]!=null&&e[k]!=='').map(k=>k.toUpperCase()+qnSg(e[k])).join(' ')).join(' · '):'')+(n.o?((n.lan||(n.e||[]).length)?' · ':'')+'“'+n.o.replace(/</g,'&lt;')+'”':'');
 const qnTm=ts=>{const d=new Date(ts),z=x=>String(x).padStart(2,'0');return z(d.getDate())+'/'+z(d.getMonth()+1)+' '+z(d.getHours())+':'+z(d.getMinutes())};
 const qnFor=(p,m,kt)=>NOTES.filter(n=>n.p===p&&(m==null||n.m===m)&&n.kt===kt).sort((a,b)=>b.ts-a.ts);
-const qnLine=(n,tag)=>`<div class="qnl">${tag?'<b>'+n.m+'</b> · ':''}${qnTxt(n)}<br><span class="qv">👤 ${qnWho(n)} · ${qnTm(n.ts)}${n.d?' · mẫu '+n.d:''}${n.sent===false?' · chưa lưu Sheet':''}</span></div>`;
+const qnLine=(n,tag,ed)=>`<div class="qnl">${tag?'<b>'+n.m+'</b> · ':''}${qnTxt(n)}${ed?`<button class="qpe" style="float:right;margin-left:6px" onclick="qnEditNote('${n.id}')">✎ Sửa</button>`:''}<br><span class="qv">👤 ${qnWho(n)} · ${qnTm(n.ts)}${n.d?' · mẫu '+n.d:''}${n.sent===false?' · chưa lưu Sheet':''}</span></div>`;
 function qnCell(m,kt){if(!/^KT/.test(kt))return'';const L=qnFor(st.p,m,kt);return `<button class="qnb" data-qn="${m}|${kt}" title="Ghi chú sửa">✎${L.length?'':' <span class="bl">Sửa</span>'}</button>`+L.slice(0,3).map(n=>qnLine(n)).join('')+(L.length>3?`<div class="qv">… và ${L.length-3} lần sửa trước</div>`:'')}
 const ktOf=s=>{const m=String(s).match(/KT[\d]+(?:-\d+)?/i);if(m)return m[0].toUpperCase();if(typeof DATA!=='undefined'&&DATA&&pkOf(DATA)=='x'){const x=String(s).replace(/^[⚠\s]+/,'').replace(/^MỚI\s*/,'').split(' · ')[0].trim();return x.length>1&&x.length<60&&!/^Điểm D1/.test(x)?x:''}return''};
 function qnMc(){if(st.mc)return st.mc;const l=sel().slice(-1)[0]||S.slice(-1)[0];return l?l[2]:''}
@@ -1392,7 +1392,7 @@ function qnDraw(){const el=$('qn');if(!QNS){el.innerHTML='';return}
 if(QNS.mode==='login'){const S_=QNS;el.innerHTML=`<div class="qnov" id="qnov"><div class="qnd" style="max-width:360px"><div class="qnt"><b>👤 Đăng nhập</b><span class="qv"></span><button id="qnx" aria-label="Đóng">✕</button></div><div class="qnbd">${S_.uid?`<div class="qnr">Đang dùng: <b>${S_.name||S_.uid}</b></div><div class="qv">Nhập mã khác để đổi người.</div>`:'<div class="qv">Nhập mã nhân viên để ghi tên vào các lần sửa.</div>'}<div class="qnr" style="margin-top:8px"><input id="qnu" value="${S_.login}" placeholder="Mã nhân viên" maxlength="20" autocomplete="off"><button id="qnlg" class="pri" style="min-height:34px;padding:0 12px">Đăng nhập</button></div>${S_.err?`<div class="qv" style="color:var(--ng)">${S_.err}</div>`:''}<div class="qnact"><button id="qnc2">${S_.uid?'Đóng':'Để sau'}</button></div></div></div></div>`;
 $('qnx').onclick=$('qnc2').onclick=qnClose;$('qnov').onclick=e=>{if(e.target.id=='qnov')qnClose()};$('qnu').oninput=e=>{S_.login=e.target.value.trim()};$('qnu').onkeydown=e=>{if(e.key==='Enter')$('qnlg').click()};$('qnlg').onclick=()=>qnLogin();setTimeout(()=>{try{$('qnu').focus()}catch(e){}},50);return}
 const S_=QNS,gl=Object.keys(S_.gs).sort(),url=gsUrl();
-el.innerHTML=`<div class="qnov" id="qnov"><div class="qnd"><div class="qnt"><b>✎ Ghi chú sửa</b><span class="qv">Máy ${S_.m} · ${S_.kt} · ${PNM[S_.p]||S_.p}</span><button id="qnx" aria-label="Đóng">✕</button></div><div class="qnbd">
+el.innerHTML=`<div class="qnov" id="qnov"><div class="qnd"><div class="qnt"><b>${S_.eid?'✎ Sửa ghi chú (đè lên bản cũ)':'✎ Ghi chú sửa'}</b><span class="qv">Máy ${S_.m} · ${S_.kt} · ${PNM[S_.p]||S_.p}</span><button id="qnx" aria-label="Đóng">✕</button></div><div class="qnbd">
 ${S_.uid?`<div class="qnr">👤 <b>${S_.name||S_.uid}</b><button id="qnsw" class="lnk" style="margin-left:auto">Đổi người</button></div>`:`<div class="qnr"><input id="qnu" value="${S_.login}" placeholder="Nhập mã nhân viên" maxlength="20" autocomplete="off"><button id="qnlg" class="pri" style="min-height:34px;padding:0 12px">Đăng nhập</button></div>${S_.err?`<div class="qv" style="color:var(--ng)">${S_.err}</div>`:''}`}
 <div class="qns">1 · Lần sửa</div><div class="qnch">${Array.from({length:S_.lmax},(_,i)=>i+1).map(n=>`<button data-lan="${n}" class="${S_.lan===n?'on':''}">Lần ${n}</button>`).join('')}${S_.lmax<9?'<button data-ladd class="qadd" title="Thêm lần sửa">＋</button>':''}</div>
 <div class="qns">2 · Tọa độ gốc (chọn G)</div><div class="qnch">${['G54','G55','G56','G57','G58',...S_.xg].map(g=>`<button data-g="${g}" class="${S_.gs[g]?'on':''}">${g}</button>`).join('')}<button data-gadd class="qadd" title="Thêm mã G khác">＋</button></div>${S_.addg?'<div class="qnr"><input id="qxg" placeholder="Mã G khác, vd: G59 hoặc G54.1 P1" maxlength="14" autocomplete="off"><button id="qxok" class="pri" style="min-height:34px;padding:0 12px">Thêm</button></div>':''}
@@ -1422,8 +1422,11 @@ if(u){try{const r=await fetch(u+(u.includes('?')?'&':'?')+'action=who&id='+encod
 S_.uid=id;S_.name=nm||id;try{localStorage.setItem('v710_uid',S_.uid);localStorage.setItem('v710_uname',S_.name)}catch(e){}S_.err='';if(S_.mode==='login'){QNS=null;qnDraw();qnToast('Xin chào '+S_.name);try{render()}catch(e){}return}qnDraw();try{render()}catch(e){}}
 function qnNum(v){return String(v==null?'':v).replace(/[−–—‑﹣－]/g,'-').replace(/＋/g,'+').replace(/[,،]/g,'.').replace(/\s+/g,'')}
 function qnMeas(kt,ls){try{const D=DATA.dims,ix=[];D.forEach((o,i)=>{const k=String(kOnly(o));if(k===kt||k.split('.')[0]===kt)ix.push(i)});if(!ix.length)return{kd:'',mv:''};
-const nm=x=>String(x.n).replace(/\s*\(dòng \d+\)$/,''),names=[...new Set(ix.map(i=>nm(D[i])))],o=D[ix[0]],kd=kt+' · '+names.slice(0,4).join(', ')+(names.length>4?' …':'')+' · '+o.nom+' ('+o.lo+' … '+o.hi+')';
-let mv='';if(ls&&ls[6]){let b=null;ix.forEach(i=>{const v=ls[6][i];if(v==null||isNaN(v))return;const d=v-D[i].nom;if(!b||Math.abs(d)>Math.abs(b.d))b={i,v,d}});if(b)mv=(ix.length>1?kOnly(D[b.i])+': ':'')+b.v.toFixed(4)+' (lệch '+(b.d>=0?'+':'')+b.d.toFixed(4)+')'}return{kd,mv}}catch(e){return{kd:'',mv:''}}}
+const o=D[ix[0]],f=x=>Number(x).toFixed(4);let kd=o.nom+' ('+o.lo+' … '+o.hi+')',mv='';
+if(ls&&ls[6]){const vs=[];let b=null;ix.forEach(i=>{const v=ls[6][i];if(v==null||isNaN(v))return;vs.push(v);const d=v-D[i].nom;if(!b||Math.abs(d)>Math.abs(b.d))b={v,d,l:(D[i].x?0:lv(v,D[i].lo,D[i].hi))}});
+if(vs.length){kd+=' | Max '+f(Math.max(...vs))+' · Min '+f(Math.min(...vs))+' · TB '+f(vs.reduce((a,c)=>a+c,0)/vs.length)}
+let st=0;if(b){mv=f(b.v)+' (lệch '+(b.d>=0?'+':'')+f(b.d)+')';st=b.l}
+return{kd,mv,st}}return{kd,mv,st:0}}catch(e){return{kd:'',mv:'',st:0}}}
 function qnSaveNote(){const S_=QNS;if(!S_)return;
 const gi=$('qgsi');if(gi&&gi.value.trim()){try{localStorage.setItem('v710_gs',gi.value.trim())}catch(e){}}
 if(!S_.uid){qnToast('Đăng nhập mã nhân viên trước');return}
@@ -1431,13 +1434,13 @@ const bad=[];const e=Object.keys(S_.gs).sort().map(g=>{const o={g};let any=0;AX.
 if(bad.length){qnToast('Giá trị chưa đúng: '+bad[0]+' — chỉ nhập số, ví dụ -0.02');return}
 const o=(S_.o||'').trim();if(!e.length&&!o){qnToast('Nhập giá trị G/X/Y/Z/A hoặc nội dung khác');return}
 if(e.length&&!S_.lan){qnToast('Chọn Lần 1 hoặc Lần 2');return}
-const ls=S.filter(s=>s[2]===S_.m).slice(-1)[0],n={id:'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),ts:Date.now(),uid:S_.uid,name:S_.name,p:S_.p,m:S_.m,kt:S_.kt,lan:S_.lan,e,o,d:ls?dm(ls[0])+' '+cs(ls[1]):'',sent:false};Object.assign(n,qnMeas(S_.kt,ls));
-n.txt=qnTxt(n);NOTES.push(n);qnStore();QNS=null;qnDraw();qaRender();qnChart();
+const ls=S.filter(s=>s[2]===S_.m).slice(-1)[0],n={id:S_.eid||'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),ts:Date.now(),uid:S_.uid,name:S_.name,p:S_.p,m:S_.m,kt:S_.kt,lan:S_.lan,e,o,d:ls?dm(ls[0])+' '+cs(ls[1]):'',sent:false};Object.assign(n,qnMeas(S_.kt,ls));
+n.txt=qnTxt(n);if(S_.eid){const ix=NOTES.findIndex(x=>x.id===S_.eid);if(ix>=0)NOTES[ix]=n;else NOTES.push(n)}else NOTES.push(n);qnStore();QNS=null;qnDraw();qaRender();qnChart();
 qnSend(n).then(ok=>qnToast(ok?'Đã lưu & ghi lên Google Sheet':gsUrl()?'Đã lưu trên máy — chưa ghi được lên Sheet ('+(n.err||'lỗi mạng')+'), sẽ tự thử lại':'Đã lưu trên máy (chưa có link Sheet)'))}
 async function qnSend(n){const u=gsUrl();if(!u){n.err='chưa có link Sheet';return false}const url=u+(u.includes('?')?'&':'?')+'action=add&d='+encodeURIComponent(JSON.stringify({...n,sent:undefined,err:undefined}));
 for(let t=0;t<2;t++){try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),15000);const r=await fetch(url,{signal:ac.signal,redirect:'follow',cache:'no-store'});clearTimeout(tm);const j=await r.json();if(j&&j.ok){n.sent=true;n.err='';qnStore();qaRender();qnChart();return true}n.err=(j&&j.err)||'Sheet trả lỗi'}catch(e){n.err=(e&&e.name==='AbortError')?'quá thời gian chờ':'không kết nối được Sheet'}}
 try{await fetch(url,{mode:'no-cors',cache:'no-store'});n.err+=' · đã gửi dự phòng, chờ xác nhận'}catch(e){}return false}
-async function qnPull(){const u=gsUrl();if(!u)return;try{const r=await fetch(u+(u.includes('?')?'&':'?')+'action=list'),j=await r.json();if(!j||!j.ok)return;let ch=0;const ids=new Set(NOTES.map(n=>n.id));j.notes.forEach(n=>{if(!ids.has(n.id)){n.sent=true;NOTES.push(n);ch=1}else{const l=NOTES.find(x=>x.id===n.id);if(l&&l.sent===false){l.sent=true;ch=1}}});
+async function qnPull(){const u=gsUrl();if(!u)return;try{const r=await fetch(u+(u.includes('?')?'&':'?')+'action=list'),j=await r.json();if(!j||!j.ok)return;let ch=0;const ids=new Set(NOTES.map(n=>n.id));j.notes.forEach(n=>{if(!ids.has(n.id)){n.sent=true;NOTES.push(n);ch=1}else{const l=NOTES.find(x=>x.id===n.id);if(l&&l.sent===false){l.sent=true;ch=1}else if(l&&(n.ts||0)>(l.ts||0)){Object.keys(l).forEach(k=>delete l[k]);Object.assign(l,n,{sent:true});ch=1}}});
 for(const n of NOTES.filter(x=>x.sent===false))await qnSend(n);
 if(ch){qnStore();try{qaRender();qnChart()}catch(e){}}}catch(e){}}
 /* chống chạm nhầm khi đang vuốt/cuộn: chỉ nhận cú chạm "sạch" (ngón tay không trượt, trang không cuộn/đổi bố cục quanh lúc chạm) */
@@ -1456,9 +1459,11 @@ document.addEventListener('click',e=>{const u=e.target.closest('[data-k="us"]');
 const q=e.target.closest('[data-qk]');if(q){e.stopPropagation();qnOpen(qnMc(),q.dataset.qk)}},true);
 let QP=null,QPIN=false;
 function qnPopHide(){QPIN=false;const e=$('qpop');if(e)e.className=''}
+function qnEditNote(id){const n=NOTES.find(x=>x.id===id);if(!n)return;const k=n.kt,gs={},xg=[];(n.e||[]).forEach(e=>{gs[e.g]={};AX.forEach(a=>{if(e[a]!=null&&e[a]!=='')gs[e.g][a]=String(e[a])});if(!['G54','G55','G56','G57','G58'].includes(e.g)&&!xg.includes(e.g))xg.push(e.g)});
+qnPopHide();QNS={m:n.m,kt:k,p:n.p,lan:n.lan||0,lmax:Math.max(2,n.lan||0),xg,addg:false,o:n.o||'',gs,uid:qnUid(),name:qnUname(),login:'',err:'',eid:id};qnDraw()}
 let QPE='';function qnPopEdit(){const k=QPE;qnPopHide();if(k)qnOpen(qnMc(),k)}
 function qnPopShow(L,x,y,pin,kt){if(!L.length)return;QPE=kt||'';let e=$('qpop');if(!e){e=document.createElement('div');e.id='qpop';document.body.appendChild(e)}
-e.innerHTML='<div class="qph">★ Nội dung sửa'+(pin?(kt?'<button onclick="qnPopEdit()" aria-label="Sửa" class="qpe">✎ Sửa</button>':'')+'<button onclick="qnPopHide()" aria-label="Đóng">✕</button>':'')+'</div>'+L.slice(0,6).map(n=>qnLine(n,!st.mc)).join('')+(L.length>6?'<div class="qv">… và '+(L.length-6)+' lần sửa khác</div>':'');
+e.innerHTML='<div class="qph">★ Nội dung sửa'+(pin?(kt?'<button onclick="qnPopEdit()" aria-label="Ghi mới" class="qpe">＋ Ghi mới</button>':'')+'<button onclick="qnPopHide()" aria-label="Đóng">✕</button>':'')+'</div>'+L.slice(0,6).map(n=>qnLine(n,!st.mc,pin&&kt)).join('')+(L.length>6?'<div class="qv">… và '+(L.length-6)+' lần sửa khác</div>':'');
 e.className='on';QPIN=!!pin;const w=e.offsetWidth,h=e.offsetHeight,vw=innerWidth,vh=innerHeight;let l=Math.min(Math.max(6,x-w/2),vw-w-6),tp=y+16;if(tp+h>vh-6)tp=Math.max(6,y-h-16);e.style.left=l+'px';e.style.top=tp+'px'}
 function v710go(t){if(window.parent!==window){try{parent.postMessage({v710nav:t},'*');return}catch(e){}}if(t==='home')return;window.open('https://mct2027.github.io/V710-AUTO-MACHINE/','_blank','noopener')}
 function qnSyn(ev){if(NM){if(Math.hypot(ev.clientX-SMX,ev.clientY-SMY)<10)return true;NM=false}return (ev.movementX===0&&ev.movementY===0)||Date.now()-SCT<450}
