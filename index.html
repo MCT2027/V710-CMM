@@ -664,6 +664,7 @@ main>#sm,main>#al{margin-bottom:6px!important}
 }
 @media(min-width:1400px){.hd3 .u .upl,.hd3 .u .upl.on{flex-wrap:nowrap!important;align-items:center!important;gap:6px!important;margin:0!important;font-size:12px!important}.hd3 .u .upl .ul{flex:none;padding:0!important;white-space:nowrap}.hd3 .u .upl .ms{flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden;gap:3px!important;scrollbar-width:none;min-width:0}.hd3 .u .upl .ms::-webkit-scrollbar{display:none}.hd3 .u .upl .ms b{font-size:11px!important;padding:0 6px!important;line-height:1.5}.hd3 .u{padding-top:6px!important;padding-bottom:6px!important;gap:1px!important}}
 #dc .g2>.wide:has(#trend_t){grid-column:auto!important}#dc .g2:has(#trend_t:not([style*=none])){grid-template-columns:minmax(0,.3fr) minmax(0,1.7fr)!important}#dc #trend_t{height:auto!important;max-height:none!important;overflow-x:auto}#dc #trend_t table{font-size:10px;width:100%}#dc #trend_t th,#dc #trend_t td{padding:3px 1px!important;line-height:1.25}#dc #trend_t .s1{min-width:0!important;padding-right:6px!important}
+#mcs button.dim,.bt button.dim{opacity:.4}#mcs button.dim.on,.bt button.dim.on{opacity:1}
 </style>
 </head>
 <body class="fsc">
@@ -732,10 +733,12 @@ const wkOf=d=>{const t=new Date(d+'T00:00:00Z');t.setUTCDate(t.getUTCDate()-((t.
 function bar(){
 const mcs=uniq(S.map(s=>s[2])).sort((a,b)=>a.localeCompare(b,0,{numeric:true})),inM=S.filter(s=>!st.mo||s[0].slice(5,7)===st.mo),inW=inM.filter(s=>!st.wk||wkOf(s[0])===st.wk),A=['','Tất cả'];
 let L0='';S.forEach(s=>{if(s[0]>L0)L0=s[0]});
-const cut0=L0?new Date(Date.parse(L0+'T00:00:00Z')-(IDLE_D-1)*864e5).toISOString().slice(0,10):'',dr0=dRng(),DW=st.q=='d'?(x=>x[0]===L0):(!st.q&&(dr0||st.dy))?(x=>(!dr0||(x[0]>=dr0[0]&&x[0]<=dr0[1]))&&(!st.mo||x[0].slice(5,7)===st.mo)&&(!st.wk||wkOf(x[0])===st.wk)&&(!st.dy||x[0].slice(8)===st.dy)):(!st.q&&!st.wk&&!st.mo)?(x=>x[0]===L0):null,wkm=new Set(DW?S.filter(DW).map(s=>s[2]):S.filter(s=>st.wk?wkOf(s[0])===st.wk:s[0]>=cut0).map(s=>s[2])),mcA=mcs.filter(x=>wkm.has(x)),mcO=mcs.filter(x=>!wkm.has(x));const mcV=mcs.filter(x=>wkm.has(x)||x===st.mc),mcO2=mcO.filter(x=>x!==st.mc);
+const cut0=L0?new Date(Date.parse(L0+'T00:00:00Z')-(IDLE_D-1)*864e5).toISOString().slice(0,10):'',dr0=dRng(),DW=st.q=='d'?(x=>x[0]===L0):(!st.q&&(dr0||st.dy))?(x=>(!dr0||(x[0]>=dr0[0]&&x[0]<=dr0[1]))&&(!st.mo||x[0].slice(5,7)===st.mo)&&(!st.wk||wkOf(x[0])===st.wk)&&(!st.dy||x[0].slice(8)===st.dy)):(!st.q&&!st.wk&&!st.mo)?(x=>x[0]===L0):null,wkm=new Set(DW?S.filter(DW).map(s=>s[2]):S.filter(s=>st.wk?wkOf(s[0])===st.wk:s[0]>=cut0).map(s=>s[2])),mcA=mcs.filter(x=>wkm.has(x)),mcO=mcs.filter(x=>!wkm.has(x));/* sáng ngày mới: máy chưa đo hoặc mới có 1–2 máy → vẫn giữ danh sách máy của ngày có dữ liệu trước đó, hiện mờ máy chưa đo */
+let DIMS=new Set();if(L0&&wkm.size<=2&&(st.q=='d'||(!st.q&&!st.wk&&!st.mo&&!dr0&&!st.dy))){let PD='';S.forEach(s=>{if(s[0]<L0&&s[0]>PD)PD=s[0]});if(PD)S.forEach(s=>{if(s[0]===PD&&!wkm.has(s[2]))DIMS.add(s[2])})}
+const mcV=mcs.filter(x=>wkm.has(x)||DIMS.has(x)||x===st.mc),mcO2=mcs.filter(x=>!mcV.includes(x));
 const G={p:[[['rear','Rear'],['front','Front']]],v:[[['chart','Biểu đồ'],['data','Dữ liệu']]],mc:['Máy',[A,...mcV.map(x=>[x,x])]],ca:['Ca',[A,...uniq(S.map(s=>s[1])).sort().map(x=>[x,x])]],
 mo:['Tháng',[A,...uniq(S.map(s=>s[0].slice(5,7))).sort().map(x=>['' +x,'T'+ +x])]],q:['Kỳ',[['d','Ngày'],['w','Tuần'],['m','Tháng']]],wk:['Tuần',[A,...uniq(inM.map(s=>wkOf(s[0]))).sort().map(x=>[x,'W'+ +x.slice(4)])]],dy:['Ngày',[A,...uniq(inW.map(s=>s[0].slice(8))).sort().map(x=>[x,+x])]],n:['Mẫu',[[20,'20'],[50,'50'],[0,'Tất cả']]]};
-const B=(k,o)=>o.map(([v,t])=>`<button data-k="${k}" data-v="${v}" class="${st[k]==v?'on':''}">${t}</button>`).join('');
+const B=(k,o)=>o.map(([v,t])=>`<button data-k="${k}" data-v="${v}" class="${st[k]==v?'on':''}${k=='mc'&&v&&DIMS.has(v)&&!wkm.has(v)?' dim':''}">${t}</button>`).join('');
 const row=k=>`<div class="fg"><span>${G[k][0]}</span><div class="bt">${B(k,G[k][1])}</div></div>`;
 const mcRow=()=>`<div class="fg"><span>Máy</span><div class="bt">${B('mc',G.mc[1])}${mcO2.length?`<span class="mix"><button data-k="mi" class="tg2${st.mi?' on':''}" title="+${mcO2.length} máy ${DW?'chưa có dữ liệu trong ngày đang xem':'ngưng: '+IDLE_D+' ngày chưa có dữ liệu'} — bấm để chọn">${st.mi?'▾':'▸'}</button>${st.mi?`<div class="mip">${B('mc',mcO2.map(x=>[x,x]))}</div>`:''}</span>`:''}</div></div>`;
 const dv=st.v=='data',ac=ktGroups(DATA).every((_,i)=>st.cl[i]);
@@ -1282,7 +1285,7 @@ function gset(h){const up=$('upl'),g=$('gen');if(up)g.parentNode.insertBefore(up
 function setGen(){updMs();const mx=Math.max(...Object.values(ALL.P).map(p=>+p.max.replace(/-/g,''))),y=Math.floor(mx/1e4),m=Math.floor(mx/100)%100,d=mx%100,age=Math.floor((Date.now()-new Date(y,m-1,d).getTime())/864e5);
 const ws=age>=2,wn=ws?'<div class="ln w">Đã '+age+' ngày chưa có dữ liệu mới — hỏi người nhập file mới nhất trên Zalo</div>':'',hs='<div class="hs"><i class="dot'+(ws?' wn':'')+'"></i><span>Dữ liệu đến <b>'+dm(DATA.max)+'</b></span></div>';
 if(NC){gset(updShort()+'<div class="ln"><a href="#" id="ncx">Chi tiết ▾</a></div>');return}
-gset(updLine()+'<div class="ln">Dữ liệu từ '+dm(DATA.min)+' · bản dựng '+ALL.gen+' · mã 20.12-g58 · <a href="#" id="ncc">Thu gọn ▴</a></div>')}
+gset(updLine()+'<div class="ln">Dữ liệu từ '+dm(DATA.min)+' · bản dựng '+ALL.gen+' · mã 20.12-g59 · <a href="#" id="ncc">Thu gọn ▴</a></div>')}
 
 /* ===== Tự lấy dữ liệu từ thư mục chung (Chrome/Edge máy tính) ===== */
 const FSA=!!window.showDirectoryPicker,FS_DAYS=14,FS_DEP=5,OLD=new Set();let FSL=[],FSB=0;const FS_MAX=8,fsEsc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
