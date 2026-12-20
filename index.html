@@ -1277,7 +1277,7 @@ function gset(h){const up=$('upl'),g=$('gen');if(up)g.parentNode.insertBefore(up
 function setGen(){updMs();const mx=Math.max(...Object.values(ALL.P).map(p=>+p.max.replace(/-/g,''))),y=Math.floor(mx/1e4),m=Math.floor(mx/100)%100,d=mx%100,age=Math.floor((Date.now()-new Date(y,m-1,d).getTime())/864e5);
 const ws=age>=2,wn=ws?'<div class="ln w">Đã '+age+' ngày chưa có dữ liệu mới — hỏi người nhập file mới nhất trên Zalo</div>':'',hs='<div class="hs"><i class="dot'+(ws?' wn':'')+'"></i><span>Dữ liệu đến <b>'+dm(DATA.max)+'</b></span></div>';
 if(NC){gset(updShort()+'<div class="ln"><a href="#" id="ncx">Chi tiết ▾</a></div>');return}
-gset(updLine()+'<div class="ln">Dữ liệu từ '+dm(DATA.min)+' · bản dựng '+ALL.gen+' · mã 19.12-g51 · <a href="#" id="ncc">Thu gọn ▴</a></div>')}
+gset(updLine()+'<div class="ln">Dữ liệu từ '+dm(DATA.min)+' · bản dựng '+ALL.gen+' · mã 19.12-g52 · <a href="#" id="ncc">Thu gọn ▴</a></div>')}
 
 /* ===== Tự lấy dữ liệu từ thư mục chung (Chrome/Edge máy tính) ===== */
 const FSA=!!window.showDirectoryPicker,FS_DAYS=14,FS_DEP=5,OLD=new Set();let FSL=[],FSB=0;const FS_MAX=8,fsEsc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -1443,7 +1443,7 @@ if(ch){qnStore();try{qaRender();qnChart()}catch(e){}}}catch(e){}}
 /* chống chạm nhầm khi đang vuốt/cuộn: chỉ nhận cú chạm "sạch" (ngón tay không trượt, trang không cuộn/đổi bố cục quanh lúc chạm) */
 let SCT=0,TX0=0,TY0=0,TMV=false,TT0=0,TLY=0,TSY=0,TEL=null,TRT=0;
 const GUARD='.qnb,[data-qn],[data-qk],[data-sp],.vb,.qstar,.pxi,.pt,.sp';
-document.addEventListener('scroll',()=>{SCT=Date.now()},{capture:true,passive:true});
+let MX=0,MY=0,SMX=0,SMY=0,NM=false;document.addEventListener('mousemove',e=>{MX=e.clientX;MY=e.clientY},{capture:true,passive:true});const scM=()=>{SCT=Date.now();NM=true;SMX=MX;SMY=MY};document.addEventListener('scroll',scM,{capture:true,passive:true});document.addEventListener('wheel',scM,{capture:true,passive:true});document.addEventListener('mousedown',e=>{if(e.button==1)scM()},{capture:true,passive:true});
 document.addEventListener('touchstart',e=>{const t=e.touches[0];TX0=t.clientX;TY0=t.clientY;TMV=e.touches.length>1;TT0=Date.now();TSY=scrollY;TEL=e.target&&e.target.closest?e.target.closest(GUARD):null;TRT=TEL?TEL.getBoundingClientRect().top:0},{capture:true,passive:true});
 document.addEventListener('touchcancel',()=>{TMV=true;TLY=Date.now()},{capture:true,passive:true});
 document.addEventListener('touchmove',e=>{const t=e.touches[0];if(Math.abs(t.clientX-TX0)>6||Math.abs(t.clientY-TY0)>6)TMV=true},{capture:true,passive:true});
@@ -1461,7 +1461,7 @@ function qnPopShow(L,x,y,pin,kt){if(!L.length)return;QPE=kt||'';let e=$('qpop');
 e.innerHTML='<div class="qph">★ Nội dung sửa'+(pin?(kt?'<button onclick="qnPopEdit()" aria-label="Sửa" class="qpe">✎ Sửa</button>':'')+'<button onclick="qnPopHide()" aria-label="Đóng">✕</button>':'')+'</div>'+L.slice(0,6).map(n=>qnLine(n,!st.mc)).join('')+(L.length>6?'<div class="qv">… và '+(L.length-6)+' lần sửa khác</div>':'');
 e.className='on';QPIN=!!pin;const w=e.offsetWidth,h=e.offsetHeight,vw=innerWidth,vh=innerHeight;let l=Math.min(Math.max(6,x-w/2),vw-w-6),tp=y+16;if(tp+h>vh-6)tp=Math.max(6,y-h-16);e.style.left=l+'px';e.style.top=tp+'px'}
 function v710go(t){if(window.parent!==window){try{parent.postMessage({v710nav:t},'*');return}catch(e){}}if(t==='home')return;window.open('https://mct2027.github.io/V710-AUTO-MACHINE/','_blank','noopener')}
-function qnSyn(ev){return (ev.movementX===0&&ev.movementY===0)||Date.now()-SCT<450}
+function qnSyn(ev){if(NM){if(Math.hypot(ev.clientX-SMX,ev.clientY-SMY)<10)return true;NM=false}return (ev.movementX===0&&ev.movementY===0)||Date.now()-SCT<450}
 function qnBind(chart){const cv=chart.canvas;if(cv._qb)return;cv._qb=1;
 const hit=ev=>{const r=cv.getBoundingClientRect(),x=ev.clientX-r.left,y=ev.clientY-r.top,s=(cv._qc||chart)._qs||[];const RR=matchMedia('(pointer:fine)').matches?24:20,f=((Chart.getChart&&Chart.getChart(cv))||chart)._qs||[];const ff=f.filter(p=>Math.abs(p.x-x)<=RR&&Math.abs(p.y-y)<=RR);return ff.length?{L:ff.map(p=>p.n),x:ev.clientX,y:ev.clientY}:null};
 let hT=0;cv.addEventListener('mousemove',ev=>{if(qnSyn(ev))return;const h=hit(ev);cv.style.cursor=h?'pointer':'';clearTimeout(hT);if(h)qnPopShow(h.L,h.x,h.y,false);else if(!QPIN)hT=setTimeout(qnPopHide,350)});
