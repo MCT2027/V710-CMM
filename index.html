@@ -666,16 +666,16 @@ main>#sm,main>#al{margin-bottom:6px!important}
 @media(min-width:1400px){.hd3 .u .upl,.hd3 .u .upl.on{flex-wrap:nowrap!important;align-items:center!important;gap:6px!important;margin:0!important;font-size:12px!important}.hd3 .u .upl .ul{flex:none;padding:0!important;white-space:nowrap}.hd3 .u .upl .ms{flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden;gap:3px!important;scrollbar-width:none;min-width:0}.hd3 .u .upl .ms::-webkit-scrollbar{display:none}.hd3 .u .upl .ms b{font-size:11px!important;padding:0 6px!important;line-height:1.5}.hd3 .u{padding-top:6px!important;padding-bottom:6px!important;gap:1px!important}}
 #dc .g2>.wide:has(#trend_t){grid-column:auto!important}#dc .g2:has(#trend_t:not([style*=none])){grid-template-columns:minmax(0,.3fr) minmax(0,1.7fr)!important}#dc #trend_t{height:auto!important;max-height:none!important;overflow-x:auto}#dc #trend_t table{font-size:10px;width:100%}#dc #trend_t th,#dc #trend_t td{padding:3px 1px!important;line-height:1.25}#dc #trend_t .s1{min-width:0!important;padding-right:6px!important}
 #mcs button.dim,.bt button.dim{opacity:.4}#mcs button.dim.on,.bt button.dim.on{opacity:1}
-/* v24.12-g78 (chỉ máy tính ≥1400px): bộ lọc Ca/Tháng/Tuần/Ngày/Mẫu gọn thành lưới */
+/* v24.12-g79 (chỉ máy tính ≥1400px): bộ lọc Ca/Tháng/Tuần/Ngày/Mẫu gọn thành lưới */
 @media(min-width:1400px){#side .fb>.fg:not(.dg){order:5!important;grid-column:1/-1;flex-direction:column;align-items:stretch;gap:3px;width:auto!important;margin:0!important}
 #side .fb>.fg:not(.dg)>span{width:auto}
 #side .fb>.fg:not(.dg) .bt{grid-template-columns:repeat(3,minmax(0,1fr))}
 #side .fb>.fg:not(.dg) .bt:has(>button:nth-child(14)){grid-template-columns:repeat(5,minmax(0,1fr))}
 #side .fb>.fg:not(.dg) .bt>button[data-v=""]{grid-column:1/-1}
 #side .fb>.fg:not(.dg) .bt>button{min-height:28px;padding:2px 4px}}
-/* v24.12-g78 (chỉ máy tính ≥1400px): biểu đồ cùng hàng cao bằng nhau */
+/* v24.12-g79 (chỉ máy tính ≥1400px): biểu đồ cùng hàng cao bằng nhau */
 @media(min-width:1400px){.cg .card{display:flex;flex-direction:column}.cg .card>*{flex:none}.cg>.card>.cv{flex:1 1 auto!important}}
-/* v24.12-g78 (chỉ máy tính ≥1400px): cân đối 3 khối đầu trang */
+/* v24.12-g79 (chỉ máy tính ≥1400px): cân đối 3 khối đầu trang */
 @media(min-width:1400px){
 .hd3{grid-template-columns:minmax(250px,.85fr) minmax(0,1.2fr) minmax(0,1.2fr) minmax(300px,.95fr)!important;align-items:stretch}
 .hd3 .t{justify-content:center;gap:6px}
@@ -1176,8 +1176,8 @@ hh=dt.getHours(),ca=$('uc').value||caT(hh>=SH_D&&hh<SH_N?'Ngày CT':'Đêm CT',r
 /* ca ngày 08:00–20:00, ca đêm 20:00 → 08:00 hôm sau: file lưu trước 08:00 thuộc ca đêm của ngày hôm trước */
 dd=(/^Đêm/.test(ca)&&hh<SH_D)?new Date(dt.getFullYear(),dt.getMonth(),dt.getDate()-1):dt,dv=$('ud').value||`${dd.getFullYear()}-${p2(dd.getMonth()+1)}-${p2(dd.getDate())}`;
 if(RMH)P.S=P.S.filter(s=>!(s[10]==='H'&&s[2]===mc&&s[8]===RMH));
-const key=JSON.stringify(g);let dup=P.S.some(s=>s[2]===mc&&JSON.stringify(s[6])===key)||(P.del||[]).indexOf(mc+'|'+key)>=0;if(!dup&&mcRen(P,k,mc,key)){dup=1;UA&&(UA.ren=(UA.ren||0)+1)}
-if(!dup){const sm=[dv,ca,mc,ng.length?0:1,cd,ng,g,B,f.lastModified||B,'t8'];if(PART)sm[10]='H';P.S.push(sm);uaNote(k,sm);P.S.sort(sdate)}else uaSkip();
+const key=JSON.stringify(g);let dup=P.S.some(s=>s[2]===mc&&JSON.stringify(s[6])===key)||(P.del||[]).indexOf(mc+'|'+key)>=0;if(!dup&&mcRen(P,k,mc,key)){dup=1;UA&&(UA.ren=(UA.ren||0)+1)}if(dup&&/^\d+$/.test(String(mc))){const o=P.S.find(x=>x[2]===mc&&!x[11]&&JSON.stringify(x[6])===key);if(o)o[11]=String(f._p||f.name).slice(-90)}
+if(!dup){const sm=[dv,ca,mc,ng.length?0:1,cd,ng,g,B,f.lastModified||B,'t8'];if(PART)sm[10]='H';if(/^\d+$/.test(String(mc)))sm[11]=String(f._p||f.name).slice(-90);P.S.push(sm);uaNote(k,sm);P.S.sort(sdate)}else uaSkip();
 P.min=P.S[0][0];P.max=P.S[P.S.length-1][0];ALL.P[k]=P;LAST={k,mc};let sv='';
 if(stoP(k,P)){try{localStorage.setItem('v710_'+ALL.ver+'_last',JSON.stringify(LAST))}catch(e){}}else{sv=' (không lưu được trên thiết bị — bộ nhớ trình duyệt đầy)';SVERR=1}
 return dup?`${P.label}: mẫu máy ${mc} này đã có trong dữ liệu, không thêm lại`:`${P.label}: thêm 1 mẫu máy ${mc}${rm.tail?' (đuôi '+rm.tail+' → ca)':''} · ${dm(dv)} · ${ca} · ${ng.length?'NG ('+ng.length+' kích thước vượt spec)':'OK'} · khớp ${hit}/${P.dims.length}${PART?' · mới có file HOLE, sẽ tự ghép khi có file thân':''}${sv}`}
@@ -1199,8 +1199,8 @@ g.forEach((v,i)=>{const d=P.dims[i];if(v!=null&&(v<d.lo-1e-9||v>d.hi+1e-9))ng.pu
 const fn=String(f.name||'').match(/[-_ ](\d{1,2})[-_ ](\d{1,3})\.[a-z]+$/i),fm=fn?(+fn[1])+'-'+pcdSub(+fn[2]):'',um=($('um')&&$('um').value||'').trim(),mc=um?mcFor(k,um):fm?mcFor(k,fm):'CMM',B=Date.now();
 const dt=new Date(f.lastModified||Date.now()),p2=n=>String(n).padStart(2,'0'),hh=dt.getHours(),ca=$('uc').value||caT(hh>=SH_D&&hh<SH_N?'Ngày CT':'Đêm CT','',false),
 dd=(/^Đêm/.test(ca)&&hh<SH_D)?new Date(dt.getFullYear(),dt.getMonth(),dt.getDate()-1):dt,dv=$('ud').value||`${dd.getFullYear()}-${p2(dd.getMonth()+1)}-${p2(dd.getDate())}`;
-const key=JSON.stringify(g);if(mc!=='CMM')P.S=P.S.filter(s=>!(s[2]==='CMM'&&JSON.stringify(s[6])===key));let dup=P.S.some(s=>s[2]===mc&&JSON.stringify(s[6])===key)||(P.del||[]).indexOf(mc+'|'+key)>=0;if(!dup&&mcRen(P,k,mc,key)){dup=1;UA&&(UA.ren=(UA.ren||0)+1)}
-if(!dup){const sm=[dv,ca,mc,ng.length?0:1,cd,ng,g,B,f.lastModified||B,'t8'];P.S.push(sm);uaNote(k,sm);P.S.sort(sdate)}else uaSkip();
+const key=JSON.stringify(g);if(mc!=='CMM')P.S=P.S.filter(s=>!(s[2]==='CMM'&&JSON.stringify(s[6])===key));let dup=P.S.some(s=>s[2]===mc&&JSON.stringify(s[6])===key)||(P.del||[]).indexOf(mc+'|'+key)>=0;if(!dup&&mcRen(P,k,mc,key)){dup=1;UA&&(UA.ren=(UA.ren||0)+1)}if(dup&&/^\d+$/.test(String(mc))){const o=P.S.find(x=>x[2]===mc&&!x[11]&&JSON.stringify(x[6])===key);if(o)o[11]=String(f._p||f.name).slice(-90)}
+if(!dup){const sm=[dv,ca,mc,ng.length?0:1,cd,ng,g,B,f.lastModified||B,'t8'];if(/^\d+$/.test(String(mc)))sm[11]=String(f._p||f.name).slice(-90);P.S.push(sm);uaNote(k,sm);P.S.sort(sdate)}else uaSkip();
 P.min=P.S.length?P.S[0][0]:'';P.max=P.S.length?P.S[P.S.length-1][0]:'';ALL.P[k]=P;LAST={k,mc};let sv='';
 if(stoP(k,P)){try{localStorage.setItem('v710_'+ALL.ver+'_last',JSON.stringify(LAST))}catch(e){}}else{sv=' (không lưu được trên thiết bị — bộ nhớ trình duyệt đầy)';SVERR=1}
 return dup?`${P.label}: mẫu máy ${mc} này đã có trong dữ liệu, không thêm lại`:`${P.label}: thêm 1 mẫu máy ${mc} · ${dm(dv)} · ${ca} · ${ng.length?'NG ('+ng.length+' kích thước vượt spec)':'OK'} · khớp ${hit}/${P.dims.length}${sv}`}
@@ -1253,8 +1253,8 @@ for(let t=0;t<2;t++){try{localStorage.setItem(key,o);P._at=Date.now();return 1}c
 /* ===== Chỉnh sửa dữ liệu đã up ===== */
 const CAS=['Ngày CT','Đêm CT','ST','Đêm ST','Khác'],esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let EDM='up',EDN=40,EDX=-1;let EDQ=0,EDQC=0;/* 🔍 máy lạ: máy có trong dữ liệu đang dùng nhưng không có trong dữ liệu gốc của file (thường do đọc nhầm tên máy) */
-function edOdd(){const P=DATA,B=BASEMC[st.p]||new Set(),o={};if(B.size<3)return null;P.S.forEach(s=>{if(!B.has(s[2])){const r=o[s[2]]||(o[s[2]]={n:0,a:s[0],b:s[0]});r.n++;if(s[0]<r.a)r.a=s[0];if(s[0]>r.b)r.b=s[0]}});return Object.entries(o).sort((x,y)=>x[0].localeCompare(y[0],0,{numeric:true}))}
-function edQ(){if(!EDQ)return'';const o=edOdd();if(!o)return'<div class="sub" style="margin:4px 0">Chưa đủ dữ liệu gốc để so sánh máy.</div>';if(!o.length)return'<div class="sub" style="margin:4px 0">🔍 Không thấy máy lạ nào.</div>';return'<div style="margin:6px 0"><div class="sub">🔍 Máy không có trong dữ liệu gốc của file (tick máy muốn xóa):</div>'+o.map(([m,r])=>`<label style="display:block;margin:2px 0"><input type="checkbox" data-q="${esc(m)}"> Máy <b>${esc(m)}</b> · ${r.n} mẫu · ${dm(r.a)}${r.a===r.b?'':' – '+dm(r.b)}</label>`).join('')+`<button id="edqx" class="${EDQC?'on':''}">${EDQC?'Chắc chắn xóa các máy đã tick?':'✕ Xóa máy đã tick'}</button></div>`}
+function edOdd(){const P=DATA,B=BASEMC[st.p]||new Set(),o={};if(B.size<3)return null;P.S.forEach(s=>{if(!B.has(s[2])){const r=o[s[2]]||(o[s[2]]={n:0,a:s[0],b:s[0]});r.n++;if(s[11]){(r.ex=r.ex||[]);if(r.ex.length<3&&r.ex.indexOf(s[11])<0)r.ex.push(s[11])}if(s[0]<r.a)r.a=s[0];if(s[0]>r.b)r.b=s[0]}});return Object.entries(o).sort((x,y)=>x[0].localeCompare(y[0],0,{numeric:true}))}
+function edQ(){if(!EDQ)return'';const o=edOdd();if(!o)return'<div class="sub" style="margin:4px 0">Chưa đủ dữ liệu gốc để so sánh máy.</div>';if(!o.length)return'<div class="sub" style="margin:4px 0">🔍 Không thấy máy lạ nào.</div>';return'<div style="margin:6px 0"><div class="sub">🔍 Máy không có trong dữ liệu gốc của file (tick máy muốn xóa):</div>'+o.map(([m,r])=>`<label style="display:block;margin:2px 0"><input type="checkbox" data-q="${esc(m)}"> Máy <b>${esc(m)}</b> · ${r.n} mẫu · ${dm(r.a)}${r.a===r.b?'':' – '+dm(r.b)}${r.ex?'<div class="sub" style="margin:0 0 4px 22px;word-break:break-all">file: '+r.ex.map(esc).join(' ; ')+'</div>':''}</label>`).join('')+`<button id="edqx" class="${EDQC?'on':''}">${EDQC?'Chắc chắn xóa các máy đã tick?':'✕ Xóa máy đã tick'}</button></div>`}
 
 function persist(k){const P=ALL.P[k];P.min=P.S.length?P.S[0][0]:'';P.max=P.S.length?P.S[P.S.length-1][0]:'';return stoP(k,P)}
 function edRows(){const P=DATA,ix=P.S.map((s,i)=>i);let a=EDM=='up'?ix.filter(i=>P.S[i][7]):EDM=='mc'?ix.filter(i=>P.S[i][2]===st.mc):ix;
@@ -1318,7 +1318,7 @@ function gset(h){const up=$('upl'),g=$('gen');if(up)g.parentNode.insertBefore(up
 function setGen(){updMs();const mx=Math.max(...Object.values(ALL.P).map(p=>+p.max.replace(/-/g,''))),y=Math.floor(mx/1e4),m=Math.floor(mx/100)%100,d=mx%100,age=Math.floor((Date.now()-new Date(y,m-1,d).getTime())/864e5);
 const ws=age>=2,wn=ws?'<div class="ln w">Đã '+age+' ngày chưa có dữ liệu mới — hỏi người nhập file mới nhất trên Zalo</div>':'',hs='<div class="hs"><i class="dot'+(ws?' wn':'')+'"></i><span>Dữ liệu đến <b>'+dm(DATA.max)+'</b></span></div>';
 if(NC){gset(updShort()+'<div class="ln"><a href="#" id="ncx">Chi tiết ▾</a></div>');return}
-gset(updLine()+'<div class="ln">Dữ liệu từ '+dm(DATA.min)+' · bản dựng '+ALL.gen+' · mã 24.12-g78 · <a href="#" id="ncc">Thu gọn ▴</a></div>')}
+gset(updLine()+'<div class="ln">Dữ liệu từ '+dm(DATA.min)+' · bản dựng '+ALL.gen+' · mã 24.12-g79 · <a href="#" id="ncc">Thu gọn ▴</a></div>')}
 
 /* ===== Tự lấy dữ liệu từ thư mục chung (Chrome/Edge máy tính) ===== */
 const FSA=!!window.showDirectoryPicker,FS_DAYS=14,FS_DEP=6,OLD=new Set();let FSL=[],FSB=0;const FS_MAX=8,fsEsc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
