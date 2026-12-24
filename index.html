@@ -1285,13 +1285,25 @@ function gset(h){const up=$('upl'),g=$('gen');if(up)g.parentNode.insertBefore(up
 function setGen(){updMs();const mx=Math.max(...Object.values(ALL.P).map(p=>+p.max.replace(/-/g,''))),y=Math.floor(mx/1e4),m=Math.floor(mx/100)%100,d=mx%100,age=Math.floor((Date.now()-new Date(y,m-1,d).getTime())/864e5);
 const ws=age>=2,wn=ws?'<div class="ln w">Đã '+age+' ngày chưa có dữ liệu mới — hỏi người nhập file mới nhất trên Zalo</div>':'',hs='<div class="hs"><i class="dot'+(ws?' wn':'')+'"></i><span>Dữ liệu đến <b>'+dm(DATA.max)+'</b></span></div>';
 if(NC){gset(updShort()+'<div class="ln"><a href="#" id="ncx">Chi tiết ▾</a></div>');return}
-gset(updLine()+'<div class="ln">Dữ liệu từ '+dm(DATA.min)+' · bản dựng '+ALL.gen+' · mã 24.12-g62 · <a href="#" id="ncc">Thu gọn ▴</a></div>')}
+gset(updLine()+'<div class="ln">Dữ liệu từ '+dm(DATA.min)+' · bản dựng '+ALL.gen+' · mã 24.12-g63 · <a href="#" id="ncc">Thu gọn ▴</a></div>')}
 
 /* ===== Tự lấy dữ liệu từ thư mục chung (Chrome/Edge máy tính) ===== */
 const FSA=!!window.showDirectoryPicker,FS_DAYS=14,FS_DEP=6,OLD=new Set();let FSL=[],FSB=0;const FS_MAX=8,fsEsc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const idb=(m,k,v)=>Promise.race([idb0(m,k,v),new Promise((_,no)=>setTimeout(()=>no(new Error('idb timeout')),4000))]),idb0=(m,k,v)=>new Promise((ok,no)=>{const r=indexedDB.open('v710fs',1);r.onupgradeneeded=()=>r.result.createObjectStore('h');r.onerror=()=>no(r.error);r.onsuccess=()=>{try{const o=r.result.transaction('h',m=='get'?'readonly':'readwrite').objectStore('h'),q=m=='get'?o.get(k):m=='set'?o.put(v,k):o.delete(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}catch(e){no(e)}}});
 const fsDone=()=>{try{return JSON.parse(localStorage.getItem(FSK())||'{}')}catch(e){return{}}};
-async function fsList(h,path,dep,out){for await(const [nm,e] of h.entries()){if(e.kind=='file'){if(/\.(xlsm|xlsx|xls|xlsb|csv|txt|tsv)$/i.test(nm)&&!/^~\$/.test(nm))out.push({e,path:path+nm})}else if(dep<FS_DEP)await fsList(e,path+nm+'/',dep+1,out)}return out}
+let FSKIP=false;
+/* bỏ qua thư mục ngày/tháng cũ theo tên: "THANG 11", và "dd-mm" nằm trong thư mục "THANG n" */
+const fsMon=n=>/^(?:th[aáà]ng|t)[\s_.-]*(\d{1,2})$/i.exec(n.trim());
+function fsOldDir(nm,path){const n=new Date(),T=n.getTime(),lim=T-(FS_DAYS+2)*864e5,y0=n.getFullYear();let m=fsMon(nm);
+if(m){const mo=+m[1];if(mo<1||mo>12)return false;let y=y0;if(new Date(y,mo-1,1).getTime()>T+3*864e5)y--;return new Date(y,mo,0,23,59).getTime()<lim}
+m=/^(\d{1,2})[-_.](\d{1,2})$/.exec(nm.trim());
+if(m){const par=(path.replace(/\/$/,'').split('/').pop()||'');if(!fsMon(par))return false;const d=+m[1],mo=+m[2];if(d<1||d>31||mo<1||mo>12)return false;let t=new Date(y0,mo-1,d,23,59).getTime();if(t>T+3*864e5)t=new Date(y0-1,mo-1,d,23,59).getTime();return t<lim}
+return false}
+async function fsList(h,path,dep,out){for await(const [nm,e] of h.entries()){if(e.kind=='file'){if(/\.(xlsm|xlsx|xls|xlsb|csv|txt|tsv)$/i.test(nm)&&!/^~\$/.test(nm))out.push({e,path:path+nm})}else if(dep<FS_DEP&&!(FSKIP&&fsOldDir(nm,path)))await fsList(e,path+nm+'/',dep+1,out)}return out}
+/* nhớ file cũ qua lần tải lại trang (làm mới sau 2 ngày); nút Quét lại xoá sạch */
+const OLDK=()=>FSK()+'o',OLDT={};
+function oldLoad(){if(OLD.size)return;try{const o=JSON.parse(localStorage.getItem(OLDK())||'{}'),n=Date.now();for(const p in o)if(n-o[p]<2*864e5){OLD.add(p);OLDT[p]=o[p]}}catch(e){}}
+function oldSave(){try{const n=Date.now(),a=Object.entries(OLDT).filter(([p,t])=>OLD.has(p)&&n-t<2*864e5).sort((x,y)=>y[1]-x[1]).slice(0,20000);localStorage.setItem(OLDK(),JSON.stringify(Object.fromEntries(a)))}catch(e){}}
 /* ===== Báo khi thư mục chung có dữ liệu mới: thông báo Edge + nhấp nháy tab + tiếng ===== */
 let FLT=0,FLO='';
 function stopFlash(){if(FLT){clearInterval(FLT);FLT=0;document.title=FLO}}
@@ -1305,8 +1317,10 @@ beepNew(ng.length>0);
 if(document.hidden||!document.hasFocus()){stopFlash();FLO=document.title;let on=0;FLT=setInterval(()=>{on=!on;document.title=on?(ng.length?'🔴 ':'🟢 ')+ttl:FLO},900)}}
 async function fsScan(manual,all){if(!FSL.length||FSB)return;FSB=1;const t=$('fst');
 try{for(const h of FSL){if(h.queryPermission&&await h.queryPermission({mode:'read'})!=='granted'){if(manual&&await h.requestPermission({mode:'read'})==='granted'){}else{t.innerHTML='Thư mục “'+fsEsc(h.name)+'”: cần cấp quyền đọc lại — <button id="fsq">Kết nối lại</button>';$('fsq').onclick=()=>fsScan(1);FSB=0;return}}}
-t.textContent='Đang quét '+(FSL.length>1?FSL.length+' thư mục':'thư mục chung')+'…';const done=fsDone(),fl=[],fe=[];for(let i=0;i<FSL.length;i++){try{await fsList(FSL[i],i?'['+FSL[i].name+']/':'',0,fl)}catch(e){fe.push(FSL[i].name)}}const lim=all?0:Date.now()-FS_DAYS*864e5,todo=[];
-if(manual)OLD.clear();let ci=0;for(const x of fl){if(all&&++ci%50==0)t.textContent='Đang kiểm tra file '+ci+'/'+fl.length+'…';if(!all&&OLD.has(x.path))continue;const f=await x.e.getFile();if(f.lastModified<lim){OLD.add(x.path);continue}const key=x.path+'|'+f.size+'|'+f.lastModified;if(!done[key])todo.push({f,key,p:x.path})}
+t.textContent='Đang quét '+(FSL.length>1?FSL.length+' thư mục':'thư mục chung')+'…';FSKIP=!all;const done=fsDone(),fl=[],fe=[];for(let i=0;i<FSL.length;i++){try{await fsList(FSL[i],i?'['+FSL[i].name+']/':'',0,fl)}catch(e){fe.push(FSL[i].name)}}const lim=all?0:Date.now()-FS_DAYS*864e5,todo=[];
+if(manual){OLD.clear();for(const p in OLDT)delete OLDT[p];try{localStorage.removeItem(OLDK())}catch(e){}}else oldLoad();
+const cand=fl.filter(x=>all||!OLD.has(x.path));for(let i=0;i<cand.length;i+=16){if(cand.length>40)t.textContent='Đang kiểm tra file '+Math.min(i+16,cand.length)+'/'+cand.length+'…';const rs=await Promise.all(cand.slice(i,i+16).map(x=>x.e.getFile().then(f=>({x,f}),()=>null)));for(const r of rs){if(!r)continue;const x=r.x,f=r.f;if(f.lastModified<lim){OLD.add(x.path);OLDT[x.path]=Date.now();continue}const key=x.path+'|'+f.size+'|'+f.lastModified;if(!done[key])todo.push({f,key,p:x.path})}}
+oldSave();
 todo.sort((a,b)=>a.f.lastModified-b.f.lastModified);const out=[],ud=$('ud').value,uc=$('uc').value;$('ud').value='';$('uc').value='';LAST=null;let add=0;UA=uaNew();
 FE=[];let xi=0;for(const x of todo){if(todo.length>5)t.textContent='Đang đọc file '+(++xi)+'/'+todo.length+' · '+x.f.name;try{SVERR=0;x.f._p=x.p||'';const m=await upd(x.f);UA.files++;out.push('✓ '+x.f.name+': '+m);const g=m.match(/thêm (\d+) mẫu/);if(g)add+=+g[1];if(!SVERR)done[x.key]=1}catch(e){UA.err++;FE.push([x.f.name,e.message]);out.push('✗ '+x.f.name+': '+e.message)}}
 $('ud').value=ud;$('uc').value=uc;const ks=Object.keys(done);if(ks.length>3000)ks.slice(0,ks.length-3000).forEach(k=>delete done[k]);try{localStorage.setItem(FSK(),JSON.stringify(done))}catch(e){}
