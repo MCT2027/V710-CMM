@@ -666,16 +666,16 @@ main>#sm,main>#al{margin-bottom:6px!important}
 @media(min-width:1400px){.hd3 .u .upl,.hd3 .u .upl.on{flex-wrap:nowrap!important;align-items:center!important;gap:6px!important;margin:0!important;font-size:12px!important}.hd3 .u .upl .ul{flex:none;padding:0!important;white-space:nowrap}.hd3 .u .upl .ms{flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden;gap:3px!important;scrollbar-width:none;min-width:0}.hd3 .u .upl .ms::-webkit-scrollbar{display:none}.hd3 .u .upl .ms b{font-size:11px!important;padding:0 6px!important;line-height:1.5}.hd3 .u{padding-top:6px!important;padding-bottom:6px!important;gap:1px!important}}
 #dc .g2>.wide:has(#trend_t){grid-column:auto!important}#dc .g2:has(#trend_t:not([style*=none])){grid-template-columns:minmax(0,.3fr) minmax(0,1.7fr)!important}#dc #trend_t{height:auto!important;max-height:none!important;overflow-x:auto}#dc #trend_t table{font-size:10px;width:100%}#dc #trend_t th,#dc #trend_t td{padding:3px 1px!important;line-height:1.25}#dc #trend_t .s1{min-width:0!important;padding-right:6px!important}
 #mcs button.dim,.bt button.dim{opacity:.4}#mcs button.dim.on,.bt button.dim.on{opacity:1}
-/* v24.12-g76 (chỉ máy tính ≥1400px): bộ lọc Ca/Tháng/Tuần/Ngày/Mẫu gọn thành lưới */
+/* v24.12-g78 (chỉ máy tính ≥1400px): bộ lọc Ca/Tháng/Tuần/Ngày/Mẫu gọn thành lưới */
 @media(min-width:1400px){#side .fb>.fg:not(.dg){order:5!important;grid-column:1/-1;flex-direction:column;align-items:stretch;gap:3px;width:auto!important;margin:0!important}
 #side .fb>.fg:not(.dg)>span{width:auto}
 #side .fb>.fg:not(.dg) .bt{grid-template-columns:repeat(3,minmax(0,1fr))}
 #side .fb>.fg:not(.dg) .bt:has(>button:nth-child(14)){grid-template-columns:repeat(5,minmax(0,1fr))}
 #side .fb>.fg:not(.dg) .bt>button[data-v=""]{grid-column:1/-1}
 #side .fb>.fg:not(.dg) .bt>button{min-height:28px;padding:2px 4px}}
-/* v24.12-g76 (chỉ máy tính ≥1400px): biểu đồ cùng hàng cao bằng nhau */
+/* v24.12-g78 (chỉ máy tính ≥1400px): biểu đồ cùng hàng cao bằng nhau */
 @media(min-width:1400px){.cg .card{display:flex;flex-direction:column}.cg .card>*{flex:none}.cg>.card>.cv{flex:1 1 auto!important}}
-/* v24.12-g76 (chỉ máy tính ≥1400px): cân đối 3 khối đầu trang */
+/* v24.12-g78 (chỉ máy tính ≥1400px): cân đối 3 khối đầu trang */
 @media(min-width:1400px){
 .hd3{grid-template-columns:minmax(250px,.85fr) minmax(0,1.2fr) minmax(0,1.2fr) minmax(300px,.95fr)!important;align-items:stretch}
 .hd3 .t{justify-content:center;gap:6px}
@@ -717,7 +717,7 @@ main>#sm,main>#al{margin-bottom:6px!important}
 <input type="file" id="uf" accept=".xlsm,.xlsx,.xls,.xlsb,.csv,.txt,.tsv" multiple=""><div id="us"></div><button id="udel" style="color:var(--ng);font-weight:600" title="Xóa toàn bộ dữ liệu (cả dữ liệu gốc và dữ liệu đã cập nhật) để nạp lại từ đầu">🗑 Xóa toàn bộ dữ liệu</button>
 <div class="fr" style="margin:8px 0 2px;align-items:center"><button id="ush" class="on" style="" title="Mở menu chia sẻ của điện thoại, chọn Zalo">📤 Gửi Zalo</button><button id="ux" title="Tải file HTML đã chứa dữ liệu mới về máy">⬇ Tải file về</button><span class="sub" id="uxs"></span></div>
 <div class="fr" id="fsw" style="margin: 8px 0px; align-items: center;"><button id="fsb" title="Chọn thư mục chứa dữ liệu. Có thể chọn nhiều thư mục khác nhau (bấm thêm lần nữa), trang sẽ quét tất cả các thư mục này">📁 Chọn thư mục</button><input type="file" id="ufd" webkitdirectory multiple hidden><button id="fsr" style="">🔄 Quét ngay</button><button id="fsall" title="Đọc tất cả file trong thư mục, kể cả file cũ hơn 14 ngày (dùng khi cần xem dữ liệu các tháng trước). Mẫu trùng tự bỏ qua.">📂 Quét cả file cũ</button><button id="fsx" style="">✕ Bỏ kết nối</button><button id="fsbell" style="" title="Cho phép Edge hiện thông báo khi có dữ liệu mới">🔔 Bật thông báo</button><span class="sub" id="fsn">Đang theo dõi thư mục “4. V710” — tự quét khi mở trang và mỗi 10 phút (cần ngay thì bấm “Quét lại”) (file sửa trong 14 ngày gần nhất).</span></div>
-<div class="fr" id="ghw" style="margin:8px 0;align-items:center;gap:6px;flex-wrap:wrap"><b>☁ Dữ liệu chung (GitHub)</b><span class="sub" id="ghs"></span><button id="ghnow" title="Lấy dữ liệu chung mới nhất, và đẩy dữ liệu của máy này lên nếu đã cài token">⇅ Đồng bộ ngay</button><button id="ghset" title="Cài đặt cho máy nạp dữ liệu">⚙ Cài đặt đẩy dữ liệu</button></div>
+<div class="fr" id="ghw" style="margin:8px 0;align-items:center;gap:6px;flex-wrap:wrap"><b>☁ Dữ liệu chung (GitHub)</b><span class="sub" id="ghs"></span><button id="ghnow" title="Lấy dữ liệu chung mới nhất, và đẩy dữ liệu của máy này lên nếu đã cài token">⇅ Đồng bộ ngay</button><button id="ghset" title="Cài đặt cho máy nạp dữ liệu">⚙ Cài đặt đẩy dữ liệu</button><button id="ghforce" style="color:var(--ng)" title="Ghi ĐÈ dữ liệu chung bằng dữ liệu của máy này (không gộp dữ liệu cũ). Tự tải bản sao lưu trước khi đè.">⬆ Đẩy đè</button></div>
 <div id="ghf" style="display:none;margin:4px 0 8px;padding:8px;border:1px solid var(--bd);border-radius:8px"><div class="sub" style="margin-bottom:6px">Chỉ cài trên máy nạp dữ liệu (máy quét thư mục chung). Token được lưu trong trình duyệt của máy này, không nằm trong file báo cáo. Tạo token tại GitHub → Settings → Developer settings → Fine-grained tokens: chỉ chọn repo này, quyền <b>Contents: Read and write</b>.</div>
 <div class="fr" style="gap:6px;align-items:center;flex-wrap:wrap"><label>Tài khoản <input id="gho" size="12"></label><label>Repo <input id="ghr" size="14"></label><label>Nhánh <input id="ghb" size="6" value="main"></label><label>Token <input id="ght" type="password" size="28" autocomplete="off"></label><button id="ghsave">Lưu &amp; đẩy thử</button><button id="ghdel">Xóa token</button></div><div class="sub" id="ghm" style="margin-top:4px"></div></div>
 <details id="ed"><summary>✎ Chỉnh sửa dữ liệu (nếu up sai)</summary><div id="edb"></div></details></div></details>
@@ -1136,6 +1136,7 @@ const found=pm?pm[1]:(mc||toks[0]||'');return {mc:canonicalMc(found),tail,night}
 const caT=(ca,t,night)=>{const n=night||/^Đêm/.test(ca);return t=='ST'?(n?'Đêm ST':'ST'):t=='CT'?(n?'Đêm CT':'Ngày CT'):ca};
 function findMc(cands,known){const xs=cands.map(c=>splitMc(c,known)),kk=known||[],inK=x=>x.mc&&kk.some(k=>mkey(k)===mkey(x.mc));/* tên máy dạng n-n (4-1, 4-2…) thắng ở bất kỳ nguồn nào; chỉ khi không có dạng đó mới lấy số trơn (4, 13…), ưu tiên máy đã có; cột partnb hay chỉ là số lần đo (1,2,3…) nên không để nó thắng tên file */const dsh=x=>x.mc&&x.mc.indexOf('-')>0;let r={...(xs.find(x=>dsh(x)&&inK(x))||xs.find(dsh)||xs.find(inK)||xs.find(x=>x.mc)||{mc:'',tail:'',night:false})};xs.forEach(x=>{if(r.mc&&!r.tail&&x.tail){r.tail=x.tail;r.night=r.night||x.night}});return r}
 const mn=m=>{const r=splitMc(m);return canonicalMc(r.mc||String(m==null?'':m).trim().replace(/^m\s*(?=\d)/i,''))},sk=s=>s[2]+'|'+JSON.stringify(s[6]),sdate=(a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:(a[8]||0)-(b[8]||0);
+function mcRen(P,k,mc,key){if(!/-/.test(mc))return 0;const B=BASEK[k]||new Set(),o=P.S.find(x=>/^\d+$/.test(String(x[2]))&&x[2]!==mc&&JSON.stringify(x[6])===key&&!B.has(sk(x)));if(!o)return 0;P.del=(P.del||[]).concat(sk(o));o[2]=mc;return 1}
 function updTxt(f,tx){
 const ln=tx.replace(/^\uFEFF/,'').split(/\r?\n/).filter(l=>l.length),H=ln[0].split('\t').map(x=>x.trim()),ix=n=>H.indexOf(n),ci={p:ix('planid'),m:ix('partnb'),id:ix('id'),a:ix('actual'),z:ix('featurePosZ'),x:ix('featurePosX'),y:ix('featurePosY'),nm:ix('nominal')};
 if(ci.id<0||ci.a<0)throw new Error('thiếu cột id/actual');
@@ -1175,7 +1176,7 @@ hh=dt.getHours(),ca=$('uc').value||caT(hh>=SH_D&&hh<SH_N?'Ngày CT':'Đêm CT',r
 /* ca ngày 08:00–20:00, ca đêm 20:00 → 08:00 hôm sau: file lưu trước 08:00 thuộc ca đêm của ngày hôm trước */
 dd=(/^Đêm/.test(ca)&&hh<SH_D)?new Date(dt.getFullYear(),dt.getMonth(),dt.getDate()-1):dt,dv=$('ud').value||`${dd.getFullYear()}-${p2(dd.getMonth()+1)}-${p2(dd.getDate())}`;
 if(RMH)P.S=P.S.filter(s=>!(s[10]==='H'&&s[2]===mc&&s[8]===RMH));
-const key=JSON.stringify(g);let dup=P.S.some(s=>s[2]===mc&&JSON.stringify(s[6])===key)||(P.del||[]).indexOf(mc+'|'+key)>=0;
+const key=JSON.stringify(g);let dup=P.S.some(s=>s[2]===mc&&JSON.stringify(s[6])===key)||(P.del||[]).indexOf(mc+'|'+key)>=0;if(!dup&&mcRen(P,k,mc,key)){dup=1;UA&&(UA.ren=(UA.ren||0)+1)}
 if(!dup){const sm=[dv,ca,mc,ng.length?0:1,cd,ng,g,B,f.lastModified||B,'t8'];if(PART)sm[10]='H';P.S.push(sm);uaNote(k,sm);P.S.sort(sdate)}else uaSkip();
 P.min=P.S[0][0];P.max=P.S[P.S.length-1][0];ALL.P[k]=P;LAST={k,mc};let sv='';
 if(stoP(k,P)){try{localStorage.setItem('v710_'+ALL.ver+'_last',JSON.stringify(LAST))}catch(e){}}else{sv=' (không lưu được trên thiết bị — bộ nhớ trình duyệt đầy)';SVERR=1}
@@ -1198,7 +1199,7 @@ g.forEach((v,i)=>{const d=P.dims[i];if(v!=null&&(v<d.lo-1e-9||v>d.hi+1e-9))ng.pu
 const fn=String(f.name||'').match(/[-_ ](\d{1,2})[-_ ](\d{1,3})\.[a-z]+$/i),fm=fn?(+fn[1])+'-'+pcdSub(+fn[2]):'',um=($('um')&&$('um').value||'').trim(),mc=um?mcFor(k,um):fm?mcFor(k,fm):'CMM',B=Date.now();
 const dt=new Date(f.lastModified||Date.now()),p2=n=>String(n).padStart(2,'0'),hh=dt.getHours(),ca=$('uc').value||caT(hh>=SH_D&&hh<SH_N?'Ngày CT':'Đêm CT','',false),
 dd=(/^Đêm/.test(ca)&&hh<SH_D)?new Date(dt.getFullYear(),dt.getMonth(),dt.getDate()-1):dt,dv=$('ud').value||`${dd.getFullYear()}-${p2(dd.getMonth()+1)}-${p2(dd.getDate())}`;
-const key=JSON.stringify(g);if(mc!=='CMM')P.S=P.S.filter(s=>!(s[2]==='CMM'&&JSON.stringify(s[6])===key));const dup=P.S.some(s=>s[2]===mc&&JSON.stringify(s[6])===key)||(P.del||[]).indexOf(mc+'|'+key)>=0;
+const key=JSON.stringify(g);if(mc!=='CMM')P.S=P.S.filter(s=>!(s[2]==='CMM'&&JSON.stringify(s[6])===key));let dup=P.S.some(s=>s[2]===mc&&JSON.stringify(s[6])===key)||(P.del||[]).indexOf(mc+'|'+key)>=0;if(!dup&&mcRen(P,k,mc,key)){dup=1;UA&&(UA.ren=(UA.ren||0)+1)}
 if(!dup){const sm=[dv,ca,mc,ng.length?0:1,cd,ng,g,B,f.lastModified||B,'t8'];P.S.push(sm);uaNote(k,sm);P.S.sort(sdate)}else uaSkip();
 P.min=P.S.length?P.S[0][0]:'';P.max=P.S.length?P.S[P.S.length-1][0]:'';ALL.P[k]=P;LAST={k,mc};let sv='';
 if(stoP(k,P)){try{localStorage.setItem('v710_'+ALL.ver+'_last',JSON.stringify(LAST))}catch(e){}}else{sv=' (không lưu được trên thiết bị — bộ nhớ trình duyệt đầy)';SVERR=1}
@@ -1317,7 +1318,7 @@ function gset(h){const up=$('upl'),g=$('gen');if(up)g.parentNode.insertBefore(up
 function setGen(){updMs();const mx=Math.max(...Object.values(ALL.P).map(p=>+p.max.replace(/-/g,''))),y=Math.floor(mx/1e4),m=Math.floor(mx/100)%100,d=mx%100,age=Math.floor((Date.now()-new Date(y,m-1,d).getTime())/864e5);
 const ws=age>=2,wn=ws?'<div class="ln w">Đã '+age+' ngày chưa có dữ liệu mới — hỏi người nhập file mới nhất trên Zalo</div>':'',hs='<div class="hs"><i class="dot'+(ws?' wn':'')+'"></i><span>Dữ liệu đến <b>'+dm(DATA.max)+'</b></span></div>';
 if(NC){gset(updShort()+'<div class="ln"><a href="#" id="ncx">Chi tiết ▾</a></div>');return}
-gset(updLine()+'<div class="ln">Dữ liệu từ '+dm(DATA.min)+' · bản dựng '+ALL.gen+' · mã 24.12-g76 · <a href="#" id="ncc">Thu gọn ▴</a></div>')}
+gset(updLine()+'<div class="ln">Dữ liệu từ '+dm(DATA.min)+' · bản dựng '+ALL.gen+' · mã 24.12-g78 · <a href="#" id="ncc">Thu gọn ▴</a></div>')}
 
 /* ===== Tự lấy dữ liệu từ thư mục chung (Chrome/Edge máy tính) ===== */
 const FSA=!!window.showDirectoryPicker,FS_DAYS=14,FS_DEP=6,OLD=new Set();let FSL=[],FSB=0;const FS_MAX=8,fsEsc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -1357,7 +1358,7 @@ todo.sort((a,b)=>a.f.lastModified-b.f.lastModified);const out=[],ud=$('ud').valu
 FE=[];let xi=0;for(const x of todo){if(todo.length>5)t.textContent='Đang đọc file '+(++xi)+'/'+todo.length+' · '+x.f.name;try{SVERR=0;x.f._p=x.p||'';const m=await upd(x.f);UA.files++;out.push('✓ '+x.f.name+': '+m);const g=m.match(/thêm (\d+) mẫu/);if(g)add+=+g[1];if(!SVERR)done[x.key]=1}catch(e){if(/^không nhận ra mã hàng/.test(e.message)){UA.oth=(UA.oth||0)+1;done[x.key]=1}else{UA.err++;FE.push([x.f.name,e.message]);out.push('✗ '+x.f.name+': '+e.message)}}}
 $('ud').value=ud;$('uc').value=uc;const ks=Object.keys(done);if(ks.length>3000)ks.slice(0,ks.length-3000).forEach(k=>delete done[k]);try{localStorage.setItem(FSK(),JSON.stringify(done))}catch(e){}
 uaLog('Thư mục chung');if(UA&&UA.s.length&&(!manual||document.hidden))newAlert(UA.s);if(LAST&&(AUTOGO||manual)){setP(LAST.k);st.mc=LAST.mc;stdV();render()}else if(LAST){ghRedraw()}else setGen();AUTOGO=false;ust();if(out.length)$('us').innerHTML+='<br>'+out.join('<br>');
-FSLAST=Date.now();const hm=new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});t.innerHTML=(FSL.length>1?FSL.length+' thư mục: ':'Thư mục chung: ')+(todo.length?'đã đọc '+todo.length+' file mới, thêm <b>'+UA.s.length+'</b> mẫu'+(UA.skip?', '+UA.skip+' mẫu trùng bỏ qua':'')+(UA.err?', <b class="ng">'+UA.err+' file lỗi</b>':'')+(UA.oth?', '+UA.oth+' file không phải V710 (bỏ qua)':''):'không có file mới')+(fe.length?' · <b class="ng">không đọc được '+fe.map(fsEsc).join(', ')+'</b>':'')+' · '+hm+feHtml();try{ifl()}catch(e){}}
+FSLAST=Date.now();const hm=new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});t.innerHTML=(FSL.length>1?FSL.length+' thư mục: ':'Thư mục chung: ')+(todo.length?'đã đọc '+todo.length+' file mới, thêm <b>'+UA.s.length+'</b> mẫu'+(UA.skip?', '+UA.skip+' mẫu trùng bỏ qua':'')+(UA.err?', <b class="ng">'+UA.err+' file lỗi</b>':'')+(UA.oth?', '+UA.oth+' file không phải V710 (bỏ qua)':'')+(UA.ren?', <b>'+UA.ren+'</b> mẫu đã đổi sang tên máy đúng':''):'không có file mới')+(fe.length?' · <b class="ng">không đọc được '+fe.map(fsEsc).join(', ')+'</b>':'')+' · '+hm+feHtml();try{ifl()}catch(e){}}
 catch(e){t.textContent='✗ Thư mục chung: '+e.message}FSB=0}
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('#iflx');if(!a)return;e.preventDefault();const d=$('fst').querySelector('details');if(d){d.open=!d.open;d.scrollIntoView({block:'nearest',behavior:'smooth'})}});
 let AUTOGO=true;document.addEventListener('visibilitychange',()=>{if(!document.hidden)AUTOGO=true});
@@ -1616,9 +1617,12 @@ o.S.forEach(s=>{if(!Array.isArray(s)||s.length<7)return;s=JSON.parse(JSON.string
 if(o.wipe&&!P.wipe){const keep=new Set(o.S.map(sk));for(const [q] of h)if(BASEK[k].has(q)&&!keep.has(q)){h.delete(q);n++}P.wipe=1}
 if(!n&&dl.size===(P.del||[]).length)return 0;P.S=[...h.values()];P.del=[...dl];mcFix(P.S);fixAll(P);P.S.sort(sdate);P.min=P.S.length?P.S[0][0]:'';P.max=P.S.length?P.S[P.S.length-1][0]:'';return n}
 function ghRedraw(){const k=st.p,mc=st.mc,v=st.v;setP(k);if(mc&&S.some(x=>x[2]===mc))st.mc=mc;st.v=v;render();ust()}
+const ghGen=()=>{try{return localStorage.getItem('v710_gen')||''}catch(e){return ''}};
+function ghAdopt(g){for(const k in ALL.P){const P=ALL.P[k],B=BASEK[k]||new Set();P.S=P.S.filter(s=>B.has(sk(s)));P.del=[];P.min=P.S.length?P.S[0][0]:'';P.max=P.S.length?P.S[P.S.length-1][0]:''}
+try{localStorage.setItem('v710_gen',g);localStorage.removeItem(FSK());localStorage.removeItem('v710_fs_done')}catch(e){}}
 async function ghPull(force){if(!/^https?:$/.test(location.protocol))return 0;try{const r=await fetch(GH_FILE+'?t='+Date.now(),{cache:'no-store'});if(!r.ok){if(r.status==404)ghSt('chưa có dữ liệu chung');return 0}
-const o=await r.json();if(!o||!o.P)return 0;if(!force&&o.at&&o.at<=GHAT){ghSt('đã có bản mới nhất · '+ghTm(o.at));return 0}GHAT=o.at||Date.now();let n=0;for(const k in o.P)n+=mergeIn(k,o.P[k]);
-if(n){for(const k in ALL.P)persist(k);ghRedraw()}ghSt('bản chung lúc <b>'+ghTm(GHAT)+'</b>'+(o.by?' ('+fsEsc(o.by)+')':'')+(n?' · thêm '+n+' thay đổi':''));return n}catch(e){ghSt('<span class="ng">không đọc được dữ liệu chung</span>');return 0}}
+const o=await r.json();if(!o||!o.P)return 0;if(!force&&o.at&&o.at<=GHAT){ghSt('đã có bản mới nhất · '+ghTm(o.at));return 0}GHAT=o.at||Date.now();let n=0,ad=0;if(o.gen&&o.gen!==ghGen()){ghAdopt(o.gen);ad=1}for(const k in o.P)n+=mergeIn(k,o.P[k]);
+if(n||ad){for(const k in ALL.P)persist(k);ghRedraw()}ghSt('bản chung lúc <b>'+ghTm(GHAT)+'</b>'+(o.by?' ('+fsEsc(o.by)+')':'')+(n?' · thêm '+n+' thay đổi':''));return n}catch(e){ghSt('<span class="ng">không đọc được dữ liệu chung</span>');return 0}}
 async function ghPush(){const c=ghCfg();if(!c||!c.t||!c.o||!c.r||GHB)return 0;GHB=1;const m=$('ghm');ghSt('đang đẩy dữ liệu lên GitHub…');
 const api='https://api.github.com/repos/'+encodeURIComponent(c.o)+'/'+encodeURIComponent(c.r)+'/contents/'+GH_FILE,H={Authorization:'Bearer '+c.t,'X-GitHub-Api-Version':'2022-11-28'},br=c.b||'main';
 try{for(let a=0;a<4;a++){let sha=null,rem=null;const g=await fetch(api+'?ref='+encodeURIComponent(br)+'&t='+Date.now(),{headers:Object.assign({Accept:'application/vnd.github+json'},H),cache:'no-store'});
@@ -1626,8 +1630,8 @@ if(g.status===200){sha=(await g.json()).sha;const rw=await fetch(api+'?ref='+enc
 else if(g.status===401||g.status===403)throw new Error('token sai, hết hạn hoặc thiếu quyền Contents: Read and write ('+g.status+')');
 else if(g.status===404){const rp=await fetch('https://api.github.com/repos/'+encodeURIComponent(c.o)+'/'+encodeURIComponent(c.r),{headers:Object.assign({Accept:'application/vnd.github+json'},H)});if(!rp.ok)throw new Error('không thấy repo '+c.o+'/'+c.r+' (hoặc token không được cấp quyền repo này)')}
 else throw new Error('GitHub trả lỗi '+g.status);
-let n=0;if(rem&&rem.P)for(const k in rem.P)n+=mergeIn(k,rem.P[k]);if(n){for(const k in ALL.P)persist(k);ghRedraw()}
-const o={v:1,at:Date.now(),by:c.n||'',P:{}};for(const k in ALL.P)o.P[k]=deltaOf(k);
+let n=0,ad=0;if(rem&&rem.gen&&rem.gen!==ghGen()){ghAdopt(rem.gen);ad=1}if(rem&&rem.P)for(const k in rem.P)n+=mergeIn(k,rem.P[k]);if(n||ad){for(const k in ALL.P)persist(k);ghRedraw()}
+const o={v:1,at:Date.now(),by:c.n||'',gen:ghGen()||(rem&&rem.gen)||'',P:{}};for(const k in ALL.P)o.P[k]=deltaOf(k);
 const body={message:'Cập nhật dữ liệu CMM '+ghTm(o.at),content:b64(JSON.stringify(o)),branch:br};if(sha)body.sha=sha;
 const p=await fetch(api,{method:'PUT',headers:Object.assign({'Content-Type':'application/json',Accept:'application/vnd.github+json'},H),body:JSON.stringify(body)});
 if(p.ok){GHAT=o.at;const ns=Object.values(o.P).reduce((x,y)=>x+y.S.length,0);ghSt('✓ đã đẩy lên lúc <b>'+ghTm(o.at)+'</b> · '+ns+' mẫu mới so với file gốc · máy khác thấy sau khoảng 1–2 phút');if(m)m.textContent='';GHB=0;return 1}
@@ -1644,6 +1648,21 @@ $('ghset').onclick=()=>{const f=$('ghf');f.style.display=f.style.display=='none'
 $('ghsave').onclick=async()=>{const c=ghCfg()||{},t=$('ght').value.trim(),n={o:$('gho').value.trim(),r:$('ghr').value.trim(),b:$('ghb').value.trim()||'main',t:t||c.t||'',n:c.n||''};if(!n.o||!n.r||!n.t){$('ghm').textContent='Cần nhập đủ tài khoản, repo và token.';return}
 try{localStorage.setItem('v710_gh',JSON.stringify(n))}catch(e){$('ghm').textContent='Không lưu được trên trình duyệt này.';return}ghUi();$('ghm').textContent='Đang đẩy thử…';if(await ghPush())$('ghm').textContent='✓ Đã kết nối. Từ giờ máy này tự đẩy dữ liệu sau mỗi lần nạp.'};
 $('ghdel').onclick=()=>{try{localStorage.removeItem('v710_gh')}catch(e){}ghUi();$('ghm').textContent='Đã xóa token khỏi máy này.'};
+async function ghForce(){const c=ghCfg();if(!c||!c.t||!c.o||!c.r){alert('Máy này chưa cài token GitHub (⚙ Cài đặt đẩy dữ liệu).');return}if(GHB)return;
+const tot=Object.values(ALL.P).reduce((x,P)=>x+P.S.length,0);
+if(!confirm('ĐẨY ĐÈ: ghi dữ liệu của máy này ('+tot+' mẫu) thay thế TOÀN BỘ dữ liệu chung trên GitHub.\nDữ liệu chung cũ sẽ không được gộp lại. Các máy khác sẽ bỏ dữ liệu cũ của chúng khi mở lại trang.\nTrang sẽ tự tải bản sao lưu dữ liệu chung cũ về trước khi đè.\nTiếp tục?'))return;
+GHB=1;const api='https://api.github.com/repos/'+encodeURIComponent(c.o)+'/'+encodeURIComponent(c.r)+'/contents/'+GH_FILE,H={Authorization:'Bearer '+c.t,'X-GitHub-Api-Version':'2022-11-28'},br=c.b||'main';
+try{ghSt('đang sao lưu dữ liệu chung cũ…');let sha=null;const g=await fetch(api+'?ref='+encodeURIComponent(br)+'&t='+Date.now(),{headers:Object.assign({Accept:'application/vnd.github+json'},H),cache:'no-store'});
+if(g.status===200){sha=(await g.json()).sha;const rw=await fetch(api+'?ref='+encodeURIComponent(br)+'&t='+Date.now(),{headers:Object.assign({Accept:'application/vnd.github.raw+json'},H),cache:'no-store'});
+if(!rw.ok)throw new Error('không tải được bản sao lưu ('+rw.status+')');const txt=await rw.text();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download='data_backup_'+new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+else if(g.status===401||g.status===403)throw new Error('token sai, hết hạn hoặc thiếu quyền ('+g.status+')');else if(g.status!==404)throw new Error('GitHub trả lỗi '+g.status);
+const gen=Date.now().toString(36)+Math.random().toString(36).slice(2,6),o={v:1,at:Date.now(),by:c.n||'',gen,P:{}};for(const k in ALL.P)o.P[k]=deltaOf(k);
+const body={message:'Đẩy đè dữ liệu CMM '+ghTm(o.at),content:b64(JSON.stringify(o)),branch:br};if(sha)body.sha=sha;
+const p=await fetch(api,{method:'PUT',headers:Object.assign({'Content-Type':'application/json',Accept:'application/vnd.github+json'},H),body:JSON.stringify(body)});
+if(!p.ok)throw new Error('GitHub trả lỗi '+p.status+(p.status==409||p.status==422?' (xung đột, thử lại)':''));
+try{localStorage.setItem('v710_gen',gen)}catch(e){}GHAT=o.at;ghSt('✓ đã đẩy đè lúc <b>'+ghTm(o.at)+'</b> · '+tot+' mẫu · bản sao lưu đã tải về máy')}
+catch(e){ghSt('<span class="ng">✗ chưa đẩy đè được: '+fsEsc(e.message)+'</span>')}GHB=0}
+$('ghforce').onclick=ghForce;
 $('ghnow').onclick=async()=>{await ghPull(1);if(ghCfg()&&ghCfg().t)await ghPush()};
 if(/^https?:$/.test(location.protocol)){ghPull(0);setInterval(()=>{if(!document.hidden&&!GHB)ghPull(0)},18e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!GHB)ghPull(0)})}
 else ghSt('chỉ hoạt động khi mở qua link GitHub Pages');
