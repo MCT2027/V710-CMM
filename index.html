@@ -1113,7 +1113,7 @@ t=t.replace(/(^|[^A-Z0-9])(?:V\d{3,}|R\d+(?:\.\d+)?)(?=$|[^A-Z0-9])/g,'$1 ');con
 let mc='';if(known&&known.length)mc=known.filter(x=>toks.some(t=>mkey(t)===mkey(x))).sort((a,b)=>b.length-a.length)[0]||'';
 const found=pm?pm[1]:(mc||toks[0]||'');return {mc:canonicalMc(found),tail,night}}
 const caT=(ca,t,night)=>{const n=night||/^Đêm/.test(ca);return t=='ST'?(n?'Đêm ST':'ST'):t=='CT'?(n?'Đêm CT':'Ngày CT'):ca};
-function findMc(cands,known){let r={mc:'',tail:'',night:false};cands.forEach(c=>{const x=splitMc(c,known);if(!r.mc&&x.mc)r={...x};else if(r.mc&&!r.tail&&x.tail){r.tail=x.tail;r.night=r.night||x.night}});return r}
+function findMc(cands,known){const xs=cands.map(c=>splitMc(c,known)),kk=known||[],inK=x=>x.mc&&kk.some(k=>mkey(k)===mkey(x.mc));/* ưu tiên tên máy khớp danh sách máy có sẵn, rồi dạng n-n; cột partnb hay chỉ là số lần đo (1,2,3…) nên không để nó thắng tên file */let r={...(xs.find(inK)||xs.find(x=>x.mc&&x.mc.indexOf('-')>0)||xs.find(x=>x.mc)||{mc:'',tail:'',night:false})};xs.forEach(x=>{if(r.mc&&!r.tail&&x.tail){r.tail=x.tail;r.night=r.night||x.night}});return r}
 const mn=m=>{const r=splitMc(m);return canonicalMc(r.mc||String(m==null?'':m).trim().replace(/^m\s*(?=\d)/i,''))},sk=s=>s[2]+'|'+JSON.stringify(s[6]),sdate=(a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:(a[8]||0)-(b[8]||0);
 function updTxt(f,tx){
 const ln=tx.replace(/^\uFEFF/,'').split(/\r?\n/).filter(l=>l.length),H=ln[0].split('\t').map(x=>x.trim()),ix=n=>H.indexOf(n),ci={p:ix('planid'),m:ix('partnb'),id:ix('id'),a:ix('actual'),z:ix('featurePosZ'),x:ix('featurePosX'),y:ix('featurePosY'),nm:ix('nominal')};
@@ -1285,7 +1285,7 @@ function gset(h){const up=$('upl'),g=$('gen');if(up)g.parentNode.insertBefore(up
 function setGen(){updMs();const mx=Math.max(...Object.values(ALL.P).map(p=>+p.max.replace(/-/g,''))),y=Math.floor(mx/1e4),m=Math.floor(mx/100)%100,d=mx%100,age=Math.floor((Date.now()-new Date(y,m-1,d).getTime())/864e5);
 const ws=age>=2,wn=ws?'<div class="ln w">Đã '+age+' ngày chưa có dữ liệu mới — hỏi người nhập file mới nhất trên Zalo</div>':'',hs='<div class="hs"><i class="dot'+(ws?' wn':'')+'"></i><span>Dữ liệu đến <b>'+dm(DATA.max)+'</b></span></div>';
 if(NC){gset(updShort()+'<div class="ln"><a href="#" id="ncx">Chi tiết ▾</a></div>');return}
-gset(updLine()+'<div class="ln">Dữ liệu từ '+dm(DATA.min)+' · bản dựng '+ALL.gen+' · mã 24.12-g63 · <a href="#" id="ncc">Thu gọn ▴</a></div>')}
+gset(updLine()+'<div class="ln">Dữ liệu từ '+dm(DATA.min)+' · bản dựng '+ALL.gen+' · mã 24.12-g64 · <a href="#" id="ncc">Thu gọn ▴</a></div>')}
 
 /* ===== Tự lấy dữ liệu từ thư mục chung (Chrome/Edge máy tính) ===== */
 const FSA=!!window.showDirectoryPicker,FS_DAYS=14,FS_DEP=6,OLD=new Set();let FSL=[],FSB=0;const FS_MAX=8,fsEsc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -1319,7 +1319,7 @@ async function fsScan(manual,all){if(!FSL.length||FSB)return;FSB=1;const t=$('fs
 try{for(const h of FSL){if(h.queryPermission&&await h.queryPermission({mode:'read'})!=='granted'){if(manual&&await h.requestPermission({mode:'read'})==='granted'){}else{t.innerHTML='Thư mục “'+fsEsc(h.name)+'”: cần cấp quyền đọc lại — <button id="fsq">Kết nối lại</button>';$('fsq').onclick=()=>fsScan(1);FSB=0;return}}}
 t.textContent='Đang quét '+(FSL.length>1?FSL.length+' thư mục':'thư mục chung')+'…';FSKIP=!all;const done=fsDone(),fl=[],fe=[];for(let i=0;i<FSL.length;i++){try{await fsList(FSL[i],i?'['+FSL[i].name+']/':'',0,fl)}catch(e){fe.push(FSL[i].name)}}const lim=all?0:Date.now()-FS_DAYS*864e5,todo=[];
 if(manual){OLD.clear();for(const p in OLDT)delete OLDT[p];try{localStorage.removeItem(OLDK())}catch(e){}}else oldLoad();
-const cand=fl.filter(x=>all||!OLD.has(x.path));for(let i=0;i<cand.length;i+=16){if(cand.length>40)t.textContent='Đang kiểm tra file '+Math.min(i+16,cand.length)+'/'+cand.length+'…';const rs=await Promise.all(cand.slice(i,i+16).map(x=>x.e.getFile().then(f=>({x,f}),()=>null)));for(const r of rs){if(!r)continue;const x=r.x,f=r.f;if(f.lastModified<lim){OLD.add(x.path);OLDT[x.path]=Date.now();continue}const key=x.path+'|'+f.size+'|'+f.lastModified;if(!done[key])todo.push({f,key,p:x.path})}}
+const cand=fl.filter(x=>all||!OLD.has(x.path));for(let i=0;i<cand.length;i+=16){if(cand.length>40)t.textContent='Đang kiểm tra file '+Math.min(i+16,cand.length)+'/'+cand.length+'…';const rs=await Promise.all(cand.slice(i,i+16).map(x=>x.e.getFile().then(f=>({x,f}),()=>null)));for(const r of rs){if(!r)continue;const x=r.x,f=r.f;if(f.lastModified<lim){OLD.add(x.path);OLDT[x.path]=Date.now();continue}const key=x.path+'|'+f.size+'|'+f.lastModified+(/\.txt$/i.test(x.path)?'|m2':'');if(!done[key])todo.push({f,key,p:x.path})}}
 oldSave();
 todo.sort((a,b)=>a.f.lastModified-b.f.lastModified);const out=[],ud=$('ud').value,uc=$('uc').value;$('ud').value='';$('uc').value='';LAST=null;let add=0;UA=uaNew();
 FE=[];let xi=0;for(const x of todo){if(todo.length>5)t.textContent='Đang đọc file '+(++xi)+'/'+todo.length+' · '+x.f.name;try{SVERR=0;x.f._p=x.p||'';const m=await upd(x.f);UA.files++;out.push('✓ '+x.f.name+': '+m);const g=m.match(/thêm (\d+) mẫu/);if(g)add+=+g[1];if(!SVERR)done[x.key]=1}catch(e){UA.err++;FE.push([x.f.name,e.message]);out.push('✗ '+x.f.name+': '+e.message)}}
