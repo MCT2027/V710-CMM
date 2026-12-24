@@ -1113,7 +1113,7 @@ t=t.replace(/(^|[^A-Z0-9])(?:V\d{3,}|R\d+(?:\.\d+)?)(?=$|[^A-Z0-9])/g,'$1 ');con
 let mc='';if(known&&known.length)mc=known.filter(x=>toks.some(t=>mkey(t)===mkey(x))).sort((a,b)=>b.length-a.length)[0]||'';
 const found=pm?pm[1]:(mc||toks[0]||'');return {mc:canonicalMc(found),tail,night}}
 const caT=(ca,t,night)=>{const n=night||/^Đêm/.test(ca);return t=='ST'?(n?'Đêm ST':'ST'):t=='CT'?(n?'Đêm CT':'Ngày CT'):ca};
-function findMc(cands,known){const xs=cands.map(c=>splitMc(c,known)),kk=known||[],inK=x=>x.mc&&kk.some(k=>mkey(k)===mkey(x.mc));/* ưu tiên tên máy khớp danh sách máy có sẵn, rồi dạng n-n; cột partnb hay chỉ là số lần đo (1,2,3…) nên không để nó thắng tên file */let r={...(xs.find(inK)||xs.find(x=>x.mc&&x.mc.indexOf('-')>0)||xs.find(x=>x.mc)||{mc:'',tail:'',night:false})};xs.forEach(x=>{if(r.mc&&!r.tail&&x.tail){r.tail=x.tail;r.night=r.night||x.night}});return r}
+function findMc(cands,known){const xs=cands.map(c=>splitMc(c,known)),kk=known||[],inK=x=>x.mc&&kk.some(k=>mkey(k)===mkey(x.mc));/* tên máy dạng n-n (4-1, 4-2…) thắng ở bất kỳ nguồn nào; chỉ khi không có dạng đó mới lấy số trơn (4, 13…), ưu tiên máy đã có; cột partnb hay chỉ là số lần đo (1,2,3…) nên không để nó thắng tên file */const dsh=x=>x.mc&&x.mc.indexOf('-')>0;let r={...(xs.find(x=>dsh(x)&&inK(x))||xs.find(dsh)||xs.find(inK)||xs.find(x=>x.mc)||{mc:'',tail:'',night:false})};xs.forEach(x=>{if(r.mc&&!r.tail&&x.tail){r.tail=x.tail;r.night=r.night||x.night}});return r}
 const mn=m=>{const r=splitMc(m);return canonicalMc(r.mc||String(m==null?'':m).trim().replace(/^m\s*(?=\d)/i,''))},sk=s=>s[2]+'|'+JSON.stringify(s[6]),sdate=(a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:(a[8]||0)-(b[8]||0);
 function updTxt(f,tx){
 const ln=tx.replace(/^\uFEFF/,'').split(/\r?\n/).filter(l=>l.length),H=ln[0].split('\t').map(x=>x.trim()),ix=n=>H.indexOf(n),ci={p:ix('planid'),m:ix('partnb'),id:ix('id'),a:ix('actual'),z:ix('featurePosZ'),x:ix('featurePosX'),y:ix('featurePosY'),nm:ix('nominal')};
@@ -1219,7 +1219,7 @@ let fail=0;for(const k in ALL.P){const P=ALL.P[k];P.S=[];P.del=[];P.wipe=1;P.min
 try{localStorage.removeItem(FSK());localStorage.removeItem('v710_fs_done');localStorage.removeItem(ULK());localStorage.removeItem('v710_'+ALL.ver+'_last')}catch(e){}
 LAST=null;setP(st.p);if(typeof ust=='function')ust();render();
 $('us').innerHTML='🗑 Đã xóa toàn bộ dữ liệu ('+tot+' mẫu). Danh sách file đã đọc cũng được xóa — bấm <b>🔄 Quét ngay</b> hoặc chọn file để nạp dữ liệu mới.'+(fail?' <b class="ng">(không lưu được trên thiết bị)</b>':'')};
-const BASEK={};for(const k in ALL.P){BASEK[k]=new Set(ALL.P[k].S.map(sk))}
+const BASEK={};for(const k in ALL.P){BASEK[k]=new Set(ALL.P[k].S.map(sk))};const BASEMC={};for(const k in ALL.P)BASEMC[k]=new Set(ALL.P[k].S.map(s=>s[2]));
 /* v3.6: chỉ lưu phần dữ liệu khác với dữ liệu gốc trong file (mẫu mới / mẫu đã sửa) để không vượt dung lượng localStorage; khi đầy thì dọn dữ liệu của các phiên bản file cũ rồi lưu lại */
 let SVERR=0;const BASEM={};for(const k in ALL.P){const m=new Map();ALL.P[k].S.forEach(s=>m.set(sk(s),s[0]+'|'+s[1]));BASEM[k]=m}
 const FSK=()=>'v710_'+ALL.ver+'_fs_done';
@@ -1230,12 +1230,15 @@ for(let t=0;t<2;t++){try{localStorage.setItem(key,o);P._at=Date.now();return 1}c
 
 /* ===== Chỉnh sửa dữ liệu đã up ===== */
 const CAS=['Ngày CT','Đêm CT','ST','Đêm ST','Khác'],esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let EDM='up',EDN=40,EDX=-1;
+let EDM='up',EDN=40,EDX=-1;let EDQ=0,EDQC=0;/* 🔍 máy lạ: máy có trong dữ liệu đang dùng nhưng không có trong dữ liệu gốc của file (thường do đọc nhầm tên máy) */
+function edOdd(){const P=DATA,B=BASEMC[st.p]||new Set(),o={};if(B.size<3)return null;P.S.forEach(s=>{if(!B.has(s[2])){const r=o[s[2]]||(o[s[2]]={n:0,a:s[0],b:s[0]});r.n++;if(s[0]<r.a)r.a=s[0];if(s[0]>r.b)r.b=s[0]}});return Object.entries(o).sort((x,y)=>x[0].localeCompare(y[0],0,{numeric:true}))}
+function edQ(){if(!EDQ)return'';const o=edOdd();if(!o)return'<div class="sub" style="margin:4px 0">Chưa đủ dữ liệu gốc để so sánh máy.</div>';if(!o.length)return'<div class="sub" style="margin:4px 0">🔍 Không thấy máy lạ nào.</div>';return'<div style="margin:6px 0"><div class="sub">🔍 Máy không có trong dữ liệu gốc của file (tick máy muốn xóa):</div>'+o.map(([m,r])=>`<label style="display:block;margin:2px 0"><input type="checkbox" data-q="${esc(m)}"> Máy <b>${esc(m)}</b> · ${r.n} mẫu · ${dm(r.a)}${r.a===r.b?'':' – '+dm(r.b)}</label>`).join('')+`<button id="edqx" class="${EDQC?'on':''}">${EDQC?'Chắc chắn xóa các máy đã tick?':'✕ Xóa máy đã tick'}</button></div>`}
+
 function persist(k){const P=ALL.P[k];P.min=P.S.length?P.S[0][0]:'';P.max=P.S.length?P.S[P.S.length-1][0]:'';return stoP(k,P)}
 function edRows(){const P=DATA,ix=P.S.map((s,i)=>i);let a=EDM=='up'?ix.filter(i=>P.S[i][7]):EDM=='mc'?ix.filter(i=>P.S[i][2]===st.mc):ix;
 return a.sort((x,y)=>P.S[y][0]<P.S[x][0]?-1:P.S[y][0]>P.S[x][0]?1:y-x).slice(0,EDN)}
 function edList(){const el=$('edb');if(!el)return;const P=DATA,mcs=uniq(P.S.map(s=>s[2])).sort((a,b)=>a.localeCompare(b,0,{numeric:true})),rows=edRows(),lastB=Math.max(0,...P.S.map(s=>+s[7]||0)),nb=lastB?P.S.filter(s=>s[7]===lastB).length:0;
-el.innerHTML=`<div class="fr" style="margin:6px 0;align-items:center"><span>${P.label} · hiển thị</span><select id="edm"><option value="up"${EDM=='up'?' selected':''}>Mẫu vừa up</option><option value="mc"${EDM=='mc'?' selected':''}>Máy ${esc(st.mc||'')} đang chọn</option><option value="all"${EDM=='all'?' selected':''}>Tất cả</option></select><span class="sub">${EDN} mẫu mới nhất</span>${nb?`<button id="edu">↶ Hoàn tác lần up cuối (${nb} mẫu)</button>`:''}</div>
+el.innerHTML=`<div class="fr" style="margin:6px 0;align-items:center"><span>${P.label} · hiển thị</span><select id="edm"><option value="up"${EDM=='up'?' selected':''}>Mẫu vừa up</option><option value="mc"${EDM=='mc'?' selected':''}>Máy ${esc(st.mc||'')} đang chọn</option><option value="all"${EDM=='all'?' selected':''}>Tất cả</option></select><span class="sub">${EDN} mẫu mới nhất</span>${nb?`<button id="edu">↶ Hoàn tác lần up cuối (${nb} mẫu)</button>`:''}<button id="edq" title="Tìm máy lạ để dọn dẹp" class="${EDQ?'on':''}">🔍</button></div>${edQ()}
 <datalist id="mcl">${mcs.map(m=>`<option value="${esc(m)}">`).join('')}</datalist>
 <div class="sc" style="max-height:300px;overflow:auto">${rows.length?`<table class="mt"><thead><tr><th class="s1">Ngày</th><th>Ca</th><th>Máy</th><th>KQ</th><th></th></tr></thead><tbody>`+rows.map(i=>{const s=P.S[i],cas=CAS.includes(s[1])?CAS:CAS.concat(s[1]);return `<tr><td class="s1"><input type="date" data-f="d" data-i="${i}" value="${s[0]}"></td><td><select data-f="c" data-i="${i}">${cas.map(c=>`<option${c===s[1]?' selected':''}>${esc(c)}</option>`).join('')}</select></td><td><input data-f="m" data-i="${i}" list="mcl" value="${esc(s[2])}" size="5"></td><td class="${s[3]?'':'bad'}">${s[3]?'OK':'NG'}</td><td><button data-x="${i}" class="${EDX===i?'on':''}">${EDX===i?'Chắc chắn xóa?':'✕ Xóa'}</button></td></tr>`}).join('')+'</tbody></table>':'<div class="sub">Không có mẫu nào trong mục này.</div>'}</div>`}
 function edDone(k,msg){persist(k);S=DATA.S;setGen();render();ust();if(msg)$('us').innerHTML+='<br>'+msg}
@@ -1245,6 +1248,8 @@ else if(f=='c'){s[1]=t.value}
 else if(f=='m'){const r=splitMc(t.value),nm=r.mc||t.value.trim();if(!nm){edList();return}if(nm!==s[2]){P.del=(P.del||[]).concat(sk(s));s[2]=nm}if(r.tail)s[1]=caT(s[1],r.tail,r.night)}
 EDX=-1;edDone(st.p)});
 $('edb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const P=DATA;
+if(b.id=='edq'){EDQ=EDQ?0:1;EDQC=0;edList();return}
+if(b.id=='edqx'){const ck=[...$('edb').querySelectorAll('input[data-q]:checked')].map(x=>x.dataset.q);if(!ck.length){EDQC=0;return}if(!EDQC){EDQC=1;edList();$('edb').querySelectorAll('input[data-q]').forEach(x=>{x.checked=ck.includes(x.dataset.q)});return}const set=new Set(ck);let n=0;for(let i=P.S.length-1;i>=0;i--)if(set.has(P.S[i][2])){P.del=(P.del||[]).concat(sk(P.S[i]));P.S.splice(i,1);n++}EDQC=0;EDQ=0;edDone(st.p,'🔍 Đã xóa '+n+' mẫu của máy '+ck.join(', '));return}
 if(b.id=='edu'){const B=Math.max(0,...P.S.map(s=>+s[7]||0));if(!B)return;const n=P.S.filter(s=>s[7]===B).length;for(let i=P.S.length-1;i>=0;i--)if(P.S[i][7]===B)P.S.splice(i,1);edDone(st.p,'↶ Đã hoàn tác '+n+' mẫu của lần up cuối');return}
 if(b.dataset.x!=null){const i=+b.dataset.x;if(EDX!==i){EDX=i;edList();return}const s=P.S[i];if(s){P.del=(P.del||[]).concat(sk(s));P.S.splice(i,1)}EDX=-1;edDone(st.p,'✕ Đã xóa 1 mẫu')}});
 
@@ -1285,7 +1290,7 @@ function gset(h){const up=$('upl'),g=$('gen');if(up)g.parentNode.insertBefore(up
 function setGen(){updMs();const mx=Math.max(...Object.values(ALL.P).map(p=>+p.max.replace(/-/g,''))),y=Math.floor(mx/1e4),m=Math.floor(mx/100)%100,d=mx%100,age=Math.floor((Date.now()-new Date(y,m-1,d).getTime())/864e5);
 const ws=age>=2,wn=ws?'<div class="ln w">Đã '+age+' ngày chưa có dữ liệu mới — hỏi người nhập file mới nhất trên Zalo</div>':'',hs='<div class="hs"><i class="dot'+(ws?' wn':'')+'"></i><span>Dữ liệu đến <b>'+dm(DATA.max)+'</b></span></div>';
 if(NC){gset(updShort()+'<div class="ln"><a href="#" id="ncx">Chi tiết ▾</a></div>');return}
-gset(updLine()+'<div class="ln">Dữ liệu từ '+dm(DATA.min)+' · bản dựng '+ALL.gen+' · mã 24.12-g64 · <a href="#" id="ncc">Thu gọn ▴</a></div>')}
+gset(updLine()+'<div class="ln">Dữ liệu từ '+dm(DATA.min)+' · bản dựng '+ALL.gen+' · mã 24.12-g66 · <a href="#" id="ncc">Thu gọn ▴</a></div>')}
 
 /* ===== Tự lấy dữ liệu từ thư mục chung (Chrome/Edge máy tính) ===== */
 const FSA=!!window.showDirectoryPicker,FS_DAYS=14,FS_DEP=6,OLD=new Set();let FSL=[],FSB=0;const FS_MAX=8,fsEsc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
