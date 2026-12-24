@@ -666,16 +666,16 @@ main>#sm,main>#al{margin-bottom:6px!important}
 @media(min-width:1400px){.hd3 .u .upl,.hd3 .u .upl.on{flex-wrap:nowrap!important;align-items:center!important;gap:6px!important;margin:0!important;font-size:12px!important}.hd3 .u .upl .ul{flex:none;padding:0!important;white-space:nowrap}.hd3 .u .upl .ms{flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden;gap:3px!important;scrollbar-width:none;min-width:0}.hd3 .u .upl .ms::-webkit-scrollbar{display:none}.hd3 .u .upl .ms b{font-size:11px!important;padding:0 6px!important;line-height:1.5}.hd3 .u{padding-top:6px!important;padding-bottom:6px!important;gap:1px!important}}
 #dc .g2>.wide:has(#trend_t){grid-column:auto!important}#dc .g2:has(#trend_t:not([style*=none])){grid-template-columns:minmax(0,.3fr) minmax(0,1.7fr)!important}#dc #trend_t{height:auto!important;max-height:none!important;overflow-x:auto}#dc #trend_t table{font-size:10px;width:100%}#dc #trend_t th,#dc #trend_t td{padding:3px 1px!important;line-height:1.25}#dc #trend_t .s1{min-width:0!important;padding-right:6px!important}
 #mcs button.dim,.bt button.dim{opacity:.4}#mcs button.dim.on,.bt button.dim.on{opacity:1}
-/* v24.12-g79 (chỉ máy tính ≥1400px): bộ lọc Ca/Tháng/Tuần/Ngày/Mẫu gọn thành lưới */
+/* v24.12-g80 (chỉ máy tính ≥1400px): bộ lọc Ca/Tháng/Tuần/Ngày/Mẫu gọn thành lưới */
 @media(min-width:1400px){#side .fb>.fg:not(.dg){order:5!important;grid-column:1/-1;flex-direction:column;align-items:stretch;gap:3px;width:auto!important;margin:0!important}
 #side .fb>.fg:not(.dg)>span{width:auto}
 #side .fb>.fg:not(.dg) .bt{grid-template-columns:repeat(3,minmax(0,1fr))}
 #side .fb>.fg:not(.dg) .bt:has(>button:nth-child(14)){grid-template-columns:repeat(5,minmax(0,1fr))}
 #side .fb>.fg:not(.dg) .bt>button[data-v=""]{grid-column:1/-1}
 #side .fb>.fg:not(.dg) .bt>button{min-height:28px;padding:2px 4px}}
-/* v24.12-g79 (chỉ máy tính ≥1400px): biểu đồ cùng hàng cao bằng nhau */
+/* v24.12-g80 (chỉ máy tính ≥1400px): biểu đồ cùng hàng cao bằng nhau */
 @media(min-width:1400px){.cg .card{display:flex;flex-direction:column}.cg .card>*{flex:none}.cg>.card>.cv{flex:1 1 auto!important}}
-/* v24.12-g79 (chỉ máy tính ≥1400px): cân đối 3 khối đầu trang */
+/* v24.12-g80 (chỉ máy tính ≥1400px): cân đối 3 khối đầu trang */
 @media(min-width:1400px){
 .hd3{grid-template-columns:minmax(250px,.85fr) minmax(0,1.2fr) minmax(0,1.2fr) minmax(300px,.95fr)!important;align-items:stretch}
 .hd3 .t{justify-content:center;gap:6px}
@@ -1318,7 +1318,7 @@ function gset(h){const up=$('upl'),g=$('gen');if(up)g.parentNode.insertBefore(up
 function setGen(){updMs();const mx=Math.max(...Object.values(ALL.P).map(p=>+p.max.replace(/-/g,''))),y=Math.floor(mx/1e4),m=Math.floor(mx/100)%100,d=mx%100,age=Math.floor((Date.now()-new Date(y,m-1,d).getTime())/864e5);
 const ws=age>=2,wn=ws?'<div class="ln w">Đã '+age+' ngày chưa có dữ liệu mới — hỏi người nhập file mới nhất trên Zalo</div>':'',hs='<div class="hs"><i class="dot'+(ws?' wn':'')+'"></i><span>Dữ liệu đến <b>'+dm(DATA.max)+'</b></span></div>';
 if(NC){gset(updShort()+'<div class="ln"><a href="#" id="ncx">Chi tiết ▾</a></div>');return}
-gset(updLine()+'<div class="ln">Dữ liệu từ '+dm(DATA.min)+' · bản dựng '+ALL.gen+' · mã 24.12-g79 · <a href="#" id="ncc">Thu gọn ▴</a></div>')}
+gset(updLine()+'<div class="ln">Dữ liệu từ '+dm(DATA.min)+' · bản dựng '+ALL.gen+' · mã 24.12-g80 · <a href="#" id="ncc">Thu gọn ▴</a></div>')}
 
 /* ===== Tự lấy dữ liệu từ thư mục chung (Chrome/Edge máy tính) ===== */
 const FSA=!!window.showDirectoryPicker,FS_DAYS=14,FS_DEP=6,OLD=new Set();let FSL=[],FSB=0;const FS_MAX=8,fsEsc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -1352,7 +1352,7 @@ async function fsScan(manual,all){if(!FSL.length||FSB)return;FSB=1;const t=$('fs
 try{for(const h of FSL){if(h.queryPermission&&await h.queryPermission({mode:'read'})!=='granted'){if(manual&&await h.requestPermission({mode:'read'})==='granted'){}else{t.innerHTML='Thư mục “'+fsEsc(h.name)+'”: cần cấp quyền đọc lại — <button id="fsq">Kết nối lại</button>';$('fsq').onclick=()=>fsScan(1);FSB=0;return}}}
 t.textContent='Đang quét '+(FSL.length>1?FSL.length+' thư mục':'thư mục chung')+'…';FSKIP=!all;const done=fsDone(),fl=[],fe=[];for(let i=0;i<FSL.length;i++){try{await fsList(FSL[i],i?'['+FSL[i].name+']/':'',0,fl)}catch(e){fe.push(FSL[i].name)}}const lim=all?0:Date.now()-FS_DAYS*864e5,todo=[];
 if(manual){OLD.clear();for(const p in OLDT)delete OLDT[p];try{localStorage.removeItem(OLDK())}catch(e){}}else oldLoad();
-const cand=fl.filter(x=>all||!OLD.has(x.path));for(let i=0;i<cand.length;i+=16){if(cand.length>40)t.textContent='Đang kiểm tra file '+Math.min(i+16,cand.length)+'/'+cand.length+'…';const rs=await Promise.all(cand.slice(i,i+16).map(x=>x.e.getFile().then(f=>({x,f}),()=>null)));for(const r of rs){if(!r)continue;const x=r.x,f=r.f;if(f.lastModified<lim){OLD.add(x.path);OLDT[x.path]=Date.now();continue}const key=x.path+'|'+f.size+'|'+f.lastModified+(/\.txt$/i.test(x.path)?'|m2':'');if(!done[key])todo.push({f,key,p:x.path})}}
+const cand=fl.filter(x=>all||!OLD.has(x.path));for(let i=0;i<cand.length;i+=16){if(cand.length>40)t.textContent='Đang kiểm tra file '+Math.min(i+16,cand.length)+'/'+cand.length+'…';const rs=await Promise.all(cand.slice(i,i+16).map(x=>x.e.getFile().then(f=>({x,f}),()=>null)));for(const r of rs){if(!r)continue;const x=r.x,f=r.f;if(f.lastModified<lim){OLD.add(x.path);OLDT[x.path]=Date.now();continue}const key=x.path+'|'+f.size+'|'+f.lastModified+(/\.txt$/i.test(x.path)?'|m3':'');if(!done[key])todo.push({f,key,p:x.path})}}
 oldSave();
 todo.sort((a,b)=>a.f.lastModified-b.f.lastModified);const out=[],ud=$('ud').value,uc=$('uc').value;$('ud').value='';$('uc').value='';LAST=null;let add=0;UA=uaNew();
 FE=[];let xi=0;for(const x of todo){if(todo.length>5)t.textContent='Đang đọc file '+(++xi)+'/'+todo.length+' · '+x.f.name;try{SVERR=0;x.f._p=x.p||'';const m=await upd(x.f);UA.files++;out.push('✓ '+x.f.name+': '+m);const g=m.match(/thêm (\d+) mẫu/);if(g)add+=+g[1];if(!SVERR)done[x.key]=1}catch(e){if(/^không nhận ra mã hàng/.test(e.message)){UA.oth=(UA.oth||0)+1;done[x.key]=1}else{UA.err++;FE.push([x.f.name,e.message]);out.push('✗ '+x.f.name+': '+e.message)}}}
