@@ -666,16 +666,16 @@ main>#sm,main>#al{margin-bottom:6px!important}
 @media(min-width:1400px){.hd3 .u .upl,.hd3 .u .upl.on{flex-wrap:nowrap!important;align-items:center!important;gap:6px!important;margin:0!important;font-size:12px!important}.hd3 .u .upl .ul{flex:none;padding:0!important;white-space:nowrap}.hd3 .u .upl .ms{flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden;gap:3px!important;scrollbar-width:none;min-width:0}.hd3 .u .upl .ms::-webkit-scrollbar{display:none}.hd3 .u .upl .ms b{font-size:11px!important;padding:0 6px!important;line-height:1.5}.hd3 .u{padding-top:6px!important;padding-bottom:6px!important;gap:1px!important}}
 #dc .g2>.wide:has(#trend_t){grid-column:auto!important}#dc .g2:has(#trend_t:not([style*=none])){grid-template-columns:minmax(0,.3fr) minmax(0,1.7fr)!important}#dc #trend_t{height:auto!important;max-height:none!important;overflow-x:auto}#dc #trend_t table{font-size:10px;width:100%}#dc #trend_t th,#dc #trend_t td{padding:3px 1px!important;line-height:1.25}#dc #trend_t .s1{min-width:0!important;padding-right:6px!important}
 #mcs button.dim,.bt button.dim{opacity:.4}#mcs button.dim.on,.bt button.dim.on{opacity:1}
-/* v24.12-g74 (chỉ máy tính ≥1400px): bộ lọc Ca/Tháng/Tuần/Ngày/Mẫu gọn thành lưới */
+/* v24.12-g76 (chỉ máy tính ≥1400px): bộ lọc Ca/Tháng/Tuần/Ngày/Mẫu gọn thành lưới */
 @media(min-width:1400px){#side .fb>.fg:not(.dg){order:5!important;grid-column:1/-1;flex-direction:column;align-items:stretch;gap:3px;width:auto!important;margin:0!important}
 #side .fb>.fg:not(.dg)>span{width:auto}
 #side .fb>.fg:not(.dg) .bt{grid-template-columns:repeat(3,minmax(0,1fr))}
 #side .fb>.fg:not(.dg) .bt:has(>button:nth-child(14)){grid-template-columns:repeat(5,minmax(0,1fr))}
 #side .fb>.fg:not(.dg) .bt>button[data-v=""]{grid-column:1/-1}
 #side .fb>.fg:not(.dg) .bt>button{min-height:28px;padding:2px 4px}}
-/* v24.12-g74 (chỉ máy tính ≥1400px): biểu đồ cùng hàng cao bằng nhau */
+/* v24.12-g76 (chỉ máy tính ≥1400px): biểu đồ cùng hàng cao bằng nhau */
 @media(min-width:1400px){.cg .card{display:flex;flex-direction:column}.cg .card>*{flex:none}.cg>.card>.cv{flex:1 1 auto!important}}
-/* v24.12-g74 (chỉ máy tính ≥1400px): cân đối 3 khối đầu trang */
+/* v24.12-g76 (chỉ máy tính ≥1400px): cân đối 3 khối đầu trang */
 @media(min-width:1400px){
 .hd3{grid-template-columns:minmax(250px,.85fr) minmax(0,1.2fr) minmax(0,1.2fr) minmax(300px,.95fr)!important;align-items:stretch}
 .hd3 .t{justify-content:center;gap:6px}
@@ -1175,7 +1175,7 @@ hh=dt.getHours(),ca=$('uc').value||caT(hh>=SH_D&&hh<SH_N?'Ngày CT':'Đêm CT',r
 /* ca ngày 08:00–20:00, ca đêm 20:00 → 08:00 hôm sau: file lưu trước 08:00 thuộc ca đêm của ngày hôm trước */
 dd=(/^Đêm/.test(ca)&&hh<SH_D)?new Date(dt.getFullYear(),dt.getMonth(),dt.getDate()-1):dt,dv=$('ud').value||`${dd.getFullYear()}-${p2(dd.getMonth()+1)}-${p2(dd.getDate())}`;
 if(RMH)P.S=P.S.filter(s=>!(s[10]==='H'&&s[2]===mc&&s[8]===RMH));
-const key=JSON.stringify(g);let dup=P.S.some(s=>s[2]===mc&&JSON.stringify(s[6])===key);
+const key=JSON.stringify(g);let dup=P.S.some(s=>s[2]===mc&&JSON.stringify(s[6])===key)||(P.del||[]).indexOf(mc+'|'+key)>=0;
 if(!dup){const sm=[dv,ca,mc,ng.length?0:1,cd,ng,g,B,f.lastModified||B,'t8'];if(PART)sm[10]='H';P.S.push(sm);uaNote(k,sm);P.S.sort(sdate)}else uaSkip();
 P.min=P.S[0][0];P.max=P.S[P.S.length-1][0];ALL.P[k]=P;LAST={k,mc};let sv='';
 if(stoP(k,P)){try{localStorage.setItem('v710_'+ALL.ver+'_last',JSON.stringify(LAST))}catch(e){}}else{sv=' (không lưu được trên thiết bị — bộ nhớ trình duyệt đầy)';SVERR=1}
@@ -1198,7 +1198,7 @@ g.forEach((v,i)=>{const d=P.dims[i];if(v!=null&&(v<d.lo-1e-9||v>d.hi+1e-9))ng.pu
 const fn=String(f.name||'').match(/[-_ ](\d{1,2})[-_ ](\d{1,3})\.[a-z]+$/i),fm=fn?(+fn[1])+'-'+pcdSub(+fn[2]):'',um=($('um')&&$('um').value||'').trim(),mc=um?mcFor(k,um):fm?mcFor(k,fm):'CMM',B=Date.now();
 const dt=new Date(f.lastModified||Date.now()),p2=n=>String(n).padStart(2,'0'),hh=dt.getHours(),ca=$('uc').value||caT(hh>=SH_D&&hh<SH_N?'Ngày CT':'Đêm CT','',false),
 dd=(/^Đêm/.test(ca)&&hh<SH_D)?new Date(dt.getFullYear(),dt.getMonth(),dt.getDate()-1):dt,dv=$('ud').value||`${dd.getFullYear()}-${p2(dd.getMonth()+1)}-${p2(dd.getDate())}`;
-const key=JSON.stringify(g);if(mc!=='CMM')P.S=P.S.filter(s=>!(s[2]==='CMM'&&JSON.stringify(s[6])===key));const dup=P.S.some(s=>s[2]===mc&&JSON.stringify(s[6])===key);
+const key=JSON.stringify(g);if(mc!=='CMM')P.S=P.S.filter(s=>!(s[2]==='CMM'&&JSON.stringify(s[6])===key));const dup=P.S.some(s=>s[2]===mc&&JSON.stringify(s[6])===key)||(P.del||[]).indexOf(mc+'|'+key)>=0;
 if(!dup){const sm=[dv,ca,mc,ng.length?0:1,cd,ng,g,B,f.lastModified||B,'t8'];P.S.push(sm);uaNote(k,sm);P.S.sort(sdate)}else uaSkip();
 P.min=P.S.length?P.S[0][0]:'';P.max=P.S.length?P.S[P.S.length-1][0]:'';ALL.P[k]=P;LAST={k,mc};let sv='';
 if(stoP(k,P)){try{localStorage.setItem('v710_'+ALL.ver+'_last',JSON.stringify(LAST))}catch(e){}}else{sv=' (không lưu được trên thiết bị — bộ nhớ trình duyệt đầy)';SVERR=1}
@@ -1317,7 +1317,7 @@ function gset(h){const up=$('upl'),g=$('gen');if(up)g.parentNode.insertBefore(up
 function setGen(){updMs();const mx=Math.max(...Object.values(ALL.P).map(p=>+p.max.replace(/-/g,''))),y=Math.floor(mx/1e4),m=Math.floor(mx/100)%100,d=mx%100,age=Math.floor((Date.now()-new Date(y,m-1,d).getTime())/864e5);
 const ws=age>=2,wn=ws?'<div class="ln w">Đã '+age+' ngày chưa có dữ liệu mới — hỏi người nhập file mới nhất trên Zalo</div>':'',hs='<div class="hs"><i class="dot'+(ws?' wn':'')+'"></i><span>Dữ liệu đến <b>'+dm(DATA.max)+'</b></span></div>';
 if(NC){gset(updShort()+'<div class="ln"><a href="#" id="ncx">Chi tiết ▾</a></div>');return}
-gset(updLine()+'<div class="ln">Dữ liệu từ '+dm(DATA.min)+' · bản dựng '+ALL.gen+' · mã 24.12-g74 · <a href="#" id="ncc">Thu gọn ▴</a></div>')}
+gset(updLine()+'<div class="ln">Dữ liệu từ '+dm(DATA.min)+' · bản dựng '+ALL.gen+' · mã 24.12-g76 · <a href="#" id="ncc">Thu gọn ▴</a></div>')}
 
 /* ===== Tự lấy dữ liệu từ thư mục chung (Chrome/Edge máy tính) ===== */
 const FSA=!!window.showDirectoryPicker,FS_DAYS=14,FS_DEP=6,OLD=new Set();let FSL=[],FSB=0;const FS_MAX=8,fsEsc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -1354,10 +1354,10 @@ if(manual){OLD.clear();for(const p in OLDT)delete OLDT[p];try{localStorage.remov
 const cand=fl.filter(x=>all||!OLD.has(x.path));for(let i=0;i<cand.length;i+=16){if(cand.length>40)t.textContent='Đang kiểm tra file '+Math.min(i+16,cand.length)+'/'+cand.length+'…';const rs=await Promise.all(cand.slice(i,i+16).map(x=>x.e.getFile().then(f=>({x,f}),()=>null)));for(const r of rs){if(!r)continue;const x=r.x,f=r.f;if(f.lastModified<lim){OLD.add(x.path);OLDT[x.path]=Date.now();continue}const key=x.path+'|'+f.size+'|'+f.lastModified+(/\.txt$/i.test(x.path)?'|m2':'');if(!done[key])todo.push({f,key,p:x.path})}}
 oldSave();
 todo.sort((a,b)=>a.f.lastModified-b.f.lastModified);const out=[],ud=$('ud').value,uc=$('uc').value;$('ud').value='';$('uc').value='';LAST=null;let add=0;UA=uaNew();
-FE=[];let xi=0;for(const x of todo){if(todo.length>5)t.textContent='Đang đọc file '+(++xi)+'/'+todo.length+' · '+x.f.name;try{SVERR=0;x.f._p=x.p||'';const m=await upd(x.f);UA.files++;out.push('✓ '+x.f.name+': '+m);const g=m.match(/thêm (\d+) mẫu/);if(g)add+=+g[1];if(!SVERR)done[x.key]=1}catch(e){UA.err++;FE.push([x.f.name,e.message]);out.push('✗ '+x.f.name+': '+e.message)}}
+FE=[];let xi=0;for(const x of todo){if(todo.length>5)t.textContent='Đang đọc file '+(++xi)+'/'+todo.length+' · '+x.f.name;try{SVERR=0;x.f._p=x.p||'';const m=await upd(x.f);UA.files++;out.push('✓ '+x.f.name+': '+m);const g=m.match(/thêm (\d+) mẫu/);if(g)add+=+g[1];if(!SVERR)done[x.key]=1}catch(e){if(/^không nhận ra mã hàng/.test(e.message)){UA.oth=(UA.oth||0)+1;done[x.key]=1}else{UA.err++;FE.push([x.f.name,e.message]);out.push('✗ '+x.f.name+': '+e.message)}}}
 $('ud').value=ud;$('uc').value=uc;const ks=Object.keys(done);if(ks.length>3000)ks.slice(0,ks.length-3000).forEach(k=>delete done[k]);try{localStorage.setItem(FSK(),JSON.stringify(done))}catch(e){}
 uaLog('Thư mục chung');if(UA&&UA.s.length&&(!manual||document.hidden))newAlert(UA.s);if(LAST&&(AUTOGO||manual)){setP(LAST.k);st.mc=LAST.mc;stdV();render()}else if(LAST){ghRedraw()}else setGen();AUTOGO=false;ust();if(out.length)$('us').innerHTML+='<br>'+out.join('<br>');
-FSLAST=Date.now();const hm=new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});t.innerHTML=(FSL.length>1?FSL.length+' thư mục: ':'Thư mục chung: ')+(todo.length?'đã đọc '+todo.length+' file mới, thêm <b>'+UA.s.length+'</b> mẫu'+(UA.skip?', '+UA.skip+' mẫu trùng bỏ qua':'')+(UA.err?', <b class="ng">'+UA.err+' file lỗi</b>':''):'không có file mới')+(fe.length?' · <b class="ng">không đọc được '+fe.map(fsEsc).join(', ')+'</b>':'')+' · '+hm+feHtml();try{ifl()}catch(e){}}
+FSLAST=Date.now();const hm=new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});t.innerHTML=(FSL.length>1?FSL.length+' thư mục: ':'Thư mục chung: ')+(todo.length?'đã đọc '+todo.length+' file mới, thêm <b>'+UA.s.length+'</b> mẫu'+(UA.skip?', '+UA.skip+' mẫu trùng bỏ qua':'')+(UA.err?', <b class="ng">'+UA.err+' file lỗi</b>':'')+(UA.oth?', '+UA.oth+' file không phải V710 (bỏ qua)':''):'không có file mới')+(fe.length?' · <b class="ng">không đọc được '+fe.map(fsEsc).join(', ')+'</b>':'')+' · '+hm+feHtml();try{ifl()}catch(e){}}
 catch(e){t.textContent='✗ Thư mục chung: '+e.message}FSB=0}
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('#iflx');if(!a)return;e.preventDefault();const d=$('fst').querySelector('details');if(d){d.open=!d.open;d.scrollIntoView({block:'nearest',behavior:'smooth'})}});
 let AUTOGO=true;document.addEventListener('visibilitychange',()=>{if(!document.hidden)AUTOGO=true});
